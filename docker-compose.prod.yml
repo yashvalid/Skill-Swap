@@ -34,8 +34,8 @@ services:
       - "80:80"
       - "443:443"
       - "443:443/udp"
-    env_file:
-      - ./backend/.env
+    environment:
+      - APP_DOMAIN=${APP_DOMAIN:-skillswap.local}
     volumes:
       - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
@@ -50,8 +50,10 @@ services:
     profiles: ["turn"]
     network_mode: host
     restart: unless-stopped
-    env_file:
-      - ./backend/.env
+    environment:
+      - TURN_STATIC_SECRET=${TURN_STATIC_SECRET:-}
+      - APP_DOMAIN=${APP_DOMAIN:-skillswap.local}
+      - TURN_EXTERNAL_IP=${TURN_EXTERNAL_IP:-}
     command:
       - -n
       - --log-file=stdout

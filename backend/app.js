@@ -1,4 +1,4 @@
-﻿const path = require('path');
+const path = require('path');
 const dotenv = require('dotenv');
 dotenv.config({ path: path.join(__dirname, '.env') });
 
@@ -25,6 +25,21 @@ app.use((req, res, next) => {
     res.setHeader('X-Frame-Options', 'DENY');
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
     res.setHeader('Permissions-Policy', 'camera=(self), microphone=(self), display-capture=(self)');
+    res.setHeader(
+        'Content-Security-Policy',
+        [
+            "default-src 'self'",
+            "script-src 'self'",
+            "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+            "font-src 'self' https://fonts.gstatic.com data:",
+            "img-src 'self' data: blob: https://res.cloudinary.com https://api.dicebear.com",
+            "media-src 'self' blob: https://res.cloudinary.com",
+            "connect-src 'self' https: wss: ws:",
+            "frame-ancestors 'none'",
+            "base-uri 'self'",
+            "form-action 'self'"
+        ].join('; ')
+    );
     if (process.env.NODE_ENV === 'production') {
         res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
     }
@@ -44,7 +59,7 @@ const allowedOrigins = configuredOrigins
 const isOriginAllowed = (origin) => {
     if (!origin) return true;
     if (process.env.NODE_ENV !== 'production') return true;
-    return allowedOrigins.includes('*') || allowedOrigins.includes(origin) || CAPACITOR_ORIGINS.includes(origin);
+    return allowedOrigins.filter((o) => o !== '*').includes(origin) || CAPACITOR_ORIGINS.includes(origin);
 };
 
 const corsOptions = {
@@ -79,10 +94,11 @@ app.get('/ready', async (req, res) => {
     });
 });
 
+const globalRateLimitMax = Number(process.env.RATE_LIMIT_GLOBAL_MAX) || 600;
 const apiRateLimiter = createRateLimiter({
     prefix: 'api-global',
     windowMs: 60 * 1000,
-    max: 600,
+    max: globalRateLimitMax,
     keyGenerator: (req) => req.ip || req.socket?.remoteAddress || 'anonymous'
 });
 
@@ -103,9 +119,12 @@ app.use((req, res, next) => {
 
 app.use((err, req, res, _next) => {
     if (err.code === 'LIMIT_FILE_SIZE') {
-        return res.status(400).json({ message: 'File size exceeds 10MB limit' });
+        return res.status(400).json({ message: 'Uploaded file exceeds the allowed size limit' });
     }
-    if (err.message === 'Only images and videos are allowed!') {
+    if (
+        err.message === 'Only images and videos are allowed!' ||
+        err.message === 'Only image files are allowed for profile pictures'
+    ) {
         return res.status(400).json({ message: err.message });
     }
     if (err.message === 'Not allowed by CORS') {
@@ -117,4 +136,3 @@ app.use((err, req, res, _next) => {
 
 module.exports = app;
 module.exports.isOriginAllowed = isOriginAllowed;
-

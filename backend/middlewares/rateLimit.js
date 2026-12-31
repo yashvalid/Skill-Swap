@@ -15,7 +15,10 @@ function createRateLimiter({
     const ttlSeconds = Math.max(1, Math.ceil(windowMs / 1000));
 
     return async (req, res, next) => {
-        if (skipInTest && process.env.NODE_ENV === 'test') {
+        if (
+            (skipInTest && process.env.NODE_ENV === 'test') ||
+            (process.env.NODE_ENV !== 'production' && process.env.DISABLE_RATE_LIMIT === 'true')
+        ) {
             return next();
         }
 

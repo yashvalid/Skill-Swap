@@ -9,9 +9,9 @@ export const swapService = {
     durationMinutes: data.durationMinutes || 30,
     proposalNotes: data.proposalNotes || ''
   }),
-  acceptSwap: (requestId) => api.get(`/skillswap/accept-request-swap?requestId=${requestId}`),
+  acceptSwap: (requestId) => api.post('/skillswap/accept-request-swap', { requestId }),
   completeSwap: (requestId) => api.post('/skillswap/complete-swap', { requestId }),
-  rejectSwap: (requestId) => api.get(`/skillswap/reject-request-swap?requestId=${requestId}`),
+  rejectSwap: (requestId) => api.post('/skillswap/reject-request-swap', { requestId }),
   rescheduleSwap: ({ swapId, scheduledTime, durationMinutes }) =>
     api.post('/skillswap/reschedule', { swapId, scheduledTime, durationMinutes }),
   updateWorkspace: ({ swapId, milestones, sessionNotes }) =>

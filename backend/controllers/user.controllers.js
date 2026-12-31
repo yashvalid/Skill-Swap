@@ -6,7 +6,8 @@ const Skills = require('../model/Skills.model');
 const Messages = require('../model/message.model');
 const { postModel, commentModel } = require('../model/post.model');
 const { invalidateCache } = require('../middlewares/cache');
-const { cloudinary } = require('../config/cloudinary');
+const { cloudinary, uploadBufferToCloudinary } = require('../config/cloudinary');
+const { extractToken, revokeJwtToken } = require('../middlewares/authentication');
 const { validationResult } = require('express-validator');
 const userService = require('../services/user.services');
 
@@ -80,13 +81,16 @@ const buildIceServers = (userId) => {
 };
 
 const PUBLIC_USER_PROJECTION = 'fullname role location bio skillsOffered skillsNeeded averageRating totalRatings ratings isVerified publicKey credits avatar profilePicture';
+const GUEST_USER_PROJECTION = 'fullname role location bio skillsOffered skillsNeeded averageRating totalRatings ratings isVerified credits avatar profilePicture';
 
 const getCookieOptions = () => {
     const isProd = process.env.NODE_ENV === 'production';
+    const configuredSameSite = (process.env.COOKIE_SAME_SITE || 'lax').toLowerCase();
+    const sameSite = ['lax', 'strict', 'none'].includes(configuredSameSite) ? configuredSameSite : 'lax';
     return {
         httpOnly: true,
-        secure: isProd,
-        sameSite: isProd ? 'none' : 'lax',
+        secure: isProd || sameSite === 'none',
+        sameSite,
         maxAge: 7 * 24 * 60 * 60 * 1000
     };
 };
@@ -154,7 +158,11 @@ module.exports.userLogin = async (req, res) => {
     }
 };
 
-module.exports.userLogout = (req, res) => {
+module.exports.userLogout = async (req, res) => {
+    const token = extractToken(req);
+    if (token) {
+        await revokeJwtToken(token);
+    }
     const { maxAge: _maxAge, ...clearOpts } = getCookieOptions();
     res.clearCookie("token", clearOpts);
     return res.status(200).json({ message: "Logged out successfully" });
@@ -175,15 +183,18 @@ module.exports.getAllUsers = async (req, res) => {
     try {
         const filter = req.user?._id ? { _id: { $ne: req.user._id } } : {};
         const page = Math.max(1, parseInt(req.query.page, 10) || 1);
-        const limit = req.query.limit ? Math.min(100, Math.max(1, parseInt(req.query.limit, 10) || 50)) : 0;
+        const requestedLimit = parseInt(req.query.limit, 10);
+        const limit = Number.isFinite(requestedLimit) && requestedLimit > 0
+            ? Math.min(100, requestedLimit)
+            : 30;
+        const projection = req.user?._id ? PUBLIC_USER_PROJECTION : GUEST_USER_PROJECTION;
 
-        let query = User.find(filter).select(PUBLIC_USER_PROJECTION);
-        if (limit > 0) {
-            query = query.skip((page - 1) * limit).limit(limit);
-        }
-        const users = await query;
-        return res.status(200).json({ users: users || [] });
-    } catch (err) {
+        const users = await User.find(filter)
+            .select(projection)
+            .skip((page - 1) * limit)
+            .limit(limit);
+        return res.status(200).json({ users: users || [], page, limit });
+    } catch {
         return res.status(500).json({ error: "Internal server error" });
     }
 };
@@ -193,12 +204,13 @@ module.exports.getUserById = async (req, res) => {
         if (!mongoose.isValidObjectId(req.params.id)) {
             return res.status(400).json({ message: "Invalid user ID" });
         }
+        const projection = req.user?._id ? PUBLIC_USER_PROJECTION : GUEST_USER_PROJECTION;
         const user = await User.findById(req.params.id)
-            .select(PUBLIC_USER_PROJECTION)
+            .select(projection)
             .populate('ratings.user', 'fullname role isVerified avatar profilePicture');
         if (!user) return res.status(404).json({ message: "User not found" });
         return res.status(200).json({ user });
-    } catch (err) {
+    } catch {
         return res.status(500).json({ message: "Internal server error" });
     }
 };
@@ -272,22 +284,30 @@ module.exports.updateProfile = async (req, res) => {
 
 module.exports.uploadProfilePicture = async (req, res) => {
     try {
-        if (!req.file?.path) {
+        if (!req.file?.buffer) {
             return res.status(400).json({ message: "Profile picture image is required" });
         }
+
+        const uploaded = await uploadBufferToCloudinary(req.file.buffer, {
+            folder: 'skillswap_avatars',
+            allowed_formats: ['jpg', 'png', 'jpeg', 'webp'],
+            resource_type: 'image',
+            transformation: [{ width: 400, height: 400, crop: 'fill', gravity: 'face' }],
+        });
+        const profilePictureUrl = uploaded.secure_url;
 
         const existing = await User.findById(req.user._id).select('profilePicture').lean();
         const previousPicture = existing?.profilePicture || '';
 
         const user = await User.findByIdAndUpdate(
             req.user._id,
-            { $set: { profilePicture: req.file.path } },
+            { $set: { profilePicture: profilePictureUrl } },
             { new: true }
         ).select('+encryptedKeyBackup -password -__v');
 
         if (!user) return res.status(404).json({ message: "User not found" });
 
-        if (previousPicture && previousPicture !== req.file.path) {
+        if (previousPicture && previousPicture !== profilePictureUrl) {
             cleanupCloudinaryImage(previousPicture);
         }
 

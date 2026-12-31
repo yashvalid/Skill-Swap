@@ -58,7 +58,7 @@ module.exports.acceptSwapRequest = async (req, res) => {
     if (!errors.isEmpty())
         return res.status(422).json({ errors: errors.array() });
 
-    const { requestId } = req.query;
+    const requestId = req.body.requestId || req.query.requestId;
     if (!mongoose.isValidObjectId(requestId)) {
         return res.status(400).json({ message: "Invalid request ID" });
     }
@@ -104,7 +104,7 @@ module.exports.rejectSwap = async (req, res) => {
     if (!errors.isEmpty())
         return res.status(422).json({ errors: errors.array() });
 
-    const { requestId } = req.query;
+    const requestId = req.body.requestId || req.query.requestId;
     if (!mongoose.isValidObjectId(requestId)) {
         return res.status(400).json({ message: "Invalid request ID" });
     }

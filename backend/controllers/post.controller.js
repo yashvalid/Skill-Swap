@@ -2,7 +2,7 @@ const mongoose = require('mongoose');
 const { postModel, commentModel } = require('../model/post.model');
 const SkillSwap = require('../model/skillSwap.model');
 const User = require('../model/user.model');
-const { cloudinary } = require('../config/cloudinary');
+const { cloudinary, uploadBufferToCloudinary } = require('../config/cloudinary');
 const { validationResult } = require('express-validator');
 const { invalidateCache } = require('../middlewares/cache');
 
@@ -15,12 +15,17 @@ module.exports.createPost = async (req, res) => {
   }
 
   try {
-    if (!req.file) {
+    if (!req.file?.buffer) {
       return res.status(400).json({ message: 'Media file is required' });
     }
 
     const { content } = req.body;
-    const mediaUrl = req.file.path;
+    const uploaded = await uploadBufferToCloudinary(req.file.buffer, {
+      folder: 'skillswap_showcases',
+      allowed_formats: ['jpg', 'png', 'jpeg', 'mp4', 'mov'],
+      resource_type: 'auto',
+    });
+    const mediaUrl = uploaded.secure_url;
     const mediaType = req.file.mimetype.startsWith('video/') ? 'video' : 'image';
 
     const post = await postModel.create({
