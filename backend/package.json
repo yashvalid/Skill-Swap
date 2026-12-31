@@ -9,7 +9,7 @@
   },
   "author": "",
   "license": "ISC",
-  "description": "",
+  "description": "Backend API and realtime server for SkillSwap, a peer-to-peer skill exchange platform.",
   "dependencies": {
     "@google/genai": "^2.32.0",
     "@socket.io/redis-adapter": "^8.3.0",

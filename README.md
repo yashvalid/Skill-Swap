@@ -1,6 +1,6 @@
-# Skill Swap
+# SkillSwap
 
-Skill Swap is a full-stack platform that enables users to exchange skills with others, fostering a collaborative learning environment without monetary transactions. Users can teach, learn, and connect through real-time messaging, skill swap requests, and a social feed.
+SkillSwap is a peer-to-peer skill exchange platform where people teach what they know and learn what they need without monetary transactions. It pairs learners and mentors through skill-based matching and connects them with private messaging, video and audio calls, AI-generated 4-week study plans, customizable avatars, and a community showcase feed.
 
 ---
 
@@ -17,31 +17,36 @@ Skill Swap is a full-stack platform that enables users to exchange skills with o
 ---
 
 ## Features
-- **User Registration & Login**: Secure authentication with JWT and cookies.
-- **Skill Management**: Add, edit, and delete skills to teach or learn.
-- **Skill Swap Requests**: Request, accept, or reject skill swaps with other users.
-- **Messaging**: Real-time chat with notifications using WebSockets.
-- **Feed/Posts**: Share posts with media, like/unlike posts, and view a social feed.
-- **Profile Management**: View and edit user profiles.
-- **Marketplace**: Browse users and skills available for swapping.
+- **Accounts & Security**: Secure sign-in, session revocation on logout, rate limiting, and partner-only access controls.
+- **Skill Marketplace & Matching**: List skills to teach or learn, browse the marketplace, and get partner recommendations.
+- **Skill Swap Workflow**: Send, accept, reject, complete, and rate peer-to-peer skill swaps.
+- **Private Messaging**: Real-time chat with message privacy, read receipts, typing indicators, and partner-only online presence.
+- **Video Calls & Live Studio**: Peer-to-peer audio/video calls and a shared live practice workspace.
+- **AI Study Plans**: Generate 4-week reciprocal learning roadmaps tailored to each swap.
+- **Profiles & Customizable Avatars**: Customize illustrated avatars or upload your own profile picture.
+- **Community Showcase Feed**: Share image and video posts, like, and comment on swap milestones.
+- **Web & Mobile**: Responsive web app with Android support.
 
 ---
 
 ## Tech Stack
 
 ### Backend
-- Node.js, Express.js
-- MongoDB (Mongoose)
-- Socket.IO (real-time messaging)
-- JWT (authentication)
-- Redis (caching)
-- Cloudinary (media uploads)
+- Node.js, Express 5
+- MongoDB (Mongoose 9)
+- Socket.IO + Redis (caching, rate limiting, token denylist, pub/sub adapter)
+- JWT + bcrypt 6 (authentication)
+- Cloudinary v2 (media & avatar uploads)
+- Google GenAI (`@google/genai`) for AI study plans
 
 ### Frontend
-- React.js (Vite)
-- TailwindCSS
-- Axios (API requests)
-- React Router
+- React 19 (Vite 8)
+- Tailwind CSS v4
+- Axios, React Router, Socket.IO Client
+- Capacitor (Android build support)
+
+### Deployment
+- Docker Compose with Caddy (TLS reverse proxy) and coturn (TURN/STUN relay)
 
 ---
 
