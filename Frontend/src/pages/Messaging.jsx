@@ -805,8 +805,8 @@ const Messaging = () => {
       }
 
       const formatted = formatSessionDate(scheduledTime);
-      await handleSendMessage(`📅 Scheduled our next 1-on-1 swap session for ${formatted} (${scheduleDuration} mins). Added to calendar!`);
-      toast.success('Session scheduled and shared in chat!');
+      await handleSendMessage(`Scheduled our next 1-on-1 swap session for ${formatted} (${scheduleDuration} mins). Added to calendar.`);
+      toast.success('Session scheduled and shared in chat');
       setScheduleModalOpen(false);
     } catch (err) {
       console.error('Failed to schedule session in chat', err);
@@ -848,6 +848,18 @@ const Messaging = () => {
       if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
     };
   }, []);
+
+  useEffect(() => {
+    if (!scheduleModalOpen && !keyModalOpen) return undefined;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setScheduleModalOpen(false);
+        setKeyModalOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [scheduleModalOpen, keyModalOpen]);
 
   const handleExportKeys = () => {
     if (!currentUser?._id) return;
@@ -1066,14 +1078,14 @@ const Messaging = () => {
 
   if (!currentUser) {
     return (
-      <div className="py-24 text-center max-w-md mx-auto px-6">
-        <div className="ui-card p-8 bg-[#283144] border border-[rgba(255,255,255,0.12)] rounded-2xl">
-          <h3 className="heading-h2 text-[#F7F8FC] mb-2">Authentication Required</h3>
-          <p className="body-md text-xs text-[#A4B0C6] mb-6">
-            Sign in to coordinate with mentors and message your active swap partners.
+      <div className="py-24 text-center max-w-md mx-auto px-4 sm:px-6">
+        <div className="ui-card p-8">
+          <h1 className="heading-h2 text-[#111827] mb-2">Sign in required</h1>
+          <p className="text-sm text-[#475569] mb-6">
+            Sign in to message your active swap partners and practice with SkillBot.
           </p>
-          <button onClick={() => navigate('/login')} className="btn btn-primary w-full py-2.5">
-            Sign In
+          <button type="button" onClick={() => navigate('/login')} className="btn btn-primary w-full">
+            Sign in
           </button>
         </div>
       </div>
@@ -1081,43 +1093,44 @@ const Messaging = () => {
   }
 
   return (
-    <div className="max-w-[1280px] mx-auto px-2 sm:px-6 py-2 sm:py-8">
-      <div className="ui-card bg-[#283144] border border-[rgba(255,255,255,0.12)] rounded-2xl overflow-hidden h-[calc(100dvh-5rem)] sm:h-[78vh] flex shadow-2xl">
-        
-        {/* Left Side: Channel List */}
-        <div className={`w-full md:w-80 min-h-0 h-full border-r border-[rgba(255,255,255,0.1)] flex flex-col bg-[#202738] shrink-0 ${
+    <div className="max-w-[1280px] mx-auto px-2 sm:px-6 py-2 sm:py-6">
+      <div className="ui-card overflow-hidden h-[calc(100dvh-9rem)] md:h-[calc(100dvh-7.5rem)] flex">
+        {/* Left Side: Conversation Rail */}
+        <div className={`w-full md:w-80 min-h-0 h-full border-r border-[#E2E8F0] flex flex-col bg-[#F6F7F9] shrink-0 ${
           mobileView === 'chat' ? 'hidden md:flex' : 'flex'
         }`}>
           {/* Header */}
-          <div className="shrink-0 p-3 sm:p-4 border-b border-[rgba(255,255,255,0.08)] bg-[#171D2B]">
+          <div className="shrink-0 p-3.5 sm:p-4 border-b border-[#E2E8F0] bg-white">
             <div className="flex items-center justify-between mb-3">
-              <span className="font-mono text-xs uppercase text-[#FFEEA8] font-semibold tracking-wider">
-                Conversations
-              </span>
+              <h1 className="font-display font-bold text-base text-[#111827]">
+                Messages
+              </h1>
               <div className="flex items-center gap-1.5">
                 <button
                   type="button"
                   onClick={() => setKeyModalOpen(true)}
-                  className="tag-chip text-[9px] hover:bg-[#2B3F74] hover:text-white transition-colors cursor-pointer flex items-center gap-1"
-                  title="Backup or Restore E2EE Keys"
+                  className="tag-neutral hover:border-[#BFDBFE] hover:text-[#1E40AF] transition-colors cursor-pointer"
+                  title="Backup or restore E2EE keys"
                 >
-                  <KeyRound size={10} />
-                  <span>KEYS</span>
+                  <KeyRound size={11} />
+                  <span>Keys</span>
                 </button>
-                <span className="tag-chip text-[9px]">
-                  {chatUsers.length + 1} ACTIVE
+                <span className="tag-teach tabular-nums">
+                  {chatUsers.length + 1}
                 </span>
               </div>
             </div>
-            
+
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-[#71809B]" size={14} />
+              <label htmlFor="chat-search" className="sr-only">Search conversations</label>
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-[#5B687D]" size={14} aria-hidden="true" />
               <input
+                id="chat-search"
                 type="text"
                 placeholder="Search conversations..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="input-field pl-8 py-1.5 text-xs rounded-xl bg-[#202738]"
+                className="input-field pl-9 py-2 text-xs bg-[#F6F7F9]"
               />
             </div>
           </div>
@@ -1125,38 +1138,31 @@ const Messaging = () => {
           {/* Contact Items */}
           <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-2 space-y-1">
             {/* SkillBot */}
-            <div
+            <button
+              type="button"
               onClick={() => handleSelectChat(SKILLBOT_USER)}
-              className={`p-3 rounded-xl flex items-center gap-3 cursor-pointer transition-colors border ${
+              className={`w-full text-left p-3 rounded-lg flex items-center gap-3 cursor-pointer transition-colors border ${
                 activeChatUser?.isBot
-                  ? 'bg-[#2B3F74] text-white border-[#2B3F74] font-semibold'
-                  : 'hover:bg-[#171D2B] border-transparent text-[#F7F8FC]'
+                  ? 'bg-[#EEFBF9] border-[#99E6DC] text-[#111827]'
+                  : 'hover:bg-white border-transparent text-[#111827]'
               }`}
             >
-              <div className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 font-mono font-bold text-xs ${
-                activeChatUser?.isBot ? 'bg-[#202738] text-[#FFEEA8]' : 'bg-[#FFEEA8] text-[#202738]'
-              }`}>
+              <div className="w-9 h-9 rounded-full bg-[#0F766E] text-white flex items-center justify-center shrink-0">
                 <Bot size={18} />
               </div>
               <div className="flex-grow min-w-0">
-                <div className="flex justify-between items-center">
-                  <span className="font-bold text-xs tracking-wide">SkillBot</span>
-                  <span className={`font-mono text-[9px] px-2 py-0.5 rounded-full font-semibold ${
-                    activeChatUser?.isBot ? 'bg-[#202738] text-[#FFEEA8]' : 'bg-[#171D2B] text-[#FFEEA8]'
-                  }`}>
-                    AI BOT
-                  </span>
+                <div className="flex justify-between items-center gap-2">
+                  <span className="font-semibold text-sm text-[#111827]">SkillBot</span>
+                  <span className="tag-learn text-[11px] py-0 px-2">AI tutor</span>
                 </div>
-                <p className={`text-[11px] truncate ${
-                  activeChatUser?.isBot ? 'text-white/80' : 'text-[#A4B0C6]'
-                }`}>
+                <p className="text-xs text-[#475569] truncate">
                   Instant practice & study help
                 </p>
               </div>
-            </div>
+            </button>
 
-            <div className="px-3 pt-3 pb-1 font-mono text-[10px] uppercase text-[#71809B]">
-              Swap Partners ({filteredChatUsers.length})
+            <div className="px-3 pt-3 pb-1 text-xs font-semibold text-[#5B687D]">
+              Swap partners ({filteredChatUsers.length})
             </div>
 
             {filteredChatUsers.map((chat) => {
@@ -1168,47 +1174,48 @@ const Messaging = () => {
               const lastMsgTime = chat.lastMessage?.createdAt ? formatMessageTime(chat.lastMessage.createdAt) : '';
 
               return (
-                <div
+                <button
+                  type="button"
                   key={chat.swapId || partner._id}
                   onClick={() => handleSelectChat(partner)}
-                  className={`p-2.5 rounded-xl flex items-center gap-3 cursor-pointer transition-colors border ${
+                  className={`w-full text-left p-2.5 rounded-lg flex items-center gap-3 cursor-pointer transition-colors border ${
                     isSelected
-                      ? 'bg-[#283144] border-[#2B3F74] text-[#F7F8FC] font-bold'
-                      : 'hover:bg-[#171D2B] border-transparent text-[#A4B0C6]'
+                      ? 'bg-white border-[#BFDBFE] shadow-xs text-[#111827]'
+                      : 'hover:bg-white border-transparent text-[#475569]'
                   }`}
                 >
-                  <div className="relative w-8 h-8 rounded-full bg-[#2B3F74] text-white font-mono font-bold text-xs flex items-center justify-center shrink-0">
+                  <div className="relative w-9 h-9 rounded-full bg-[#1D4ED8] text-white font-semibold text-xs flex items-center justify-center shrink-0">
                     {initials}
                     {isUserOnline(partner._id) && (
                       <span
-                        className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-[#22C55E] ring-2 ring-[#202738]"
+                        className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-[#10B981] ring-2 ring-[#F6F7F9]"
                         title="Online"
                       />
                     )}
                   </div>
                   <div className="flex-grow min-w-0">
                     <div className="flex justify-between items-baseline gap-1">
-                      <p className="font-bold text-xs truncate text-[#F7F8FC]">
+                      <p className="font-semibold text-sm truncate text-[#111827]">
                         {partner.fullname?.firstname} {partner.fullname?.lastname}
                       </p>
                       <div className="flex items-center gap-1.5 shrink-0">
                         {chat.unreadCount > 0 && !isSelected && (
-                          <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-[#FFEEA8] text-[#171D2B] font-mono text-[9px] font-bold flex items-center justify-center">
+                          <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-[#1D4ED8] text-white text-[10px] font-semibold flex items-center justify-center tabular-nums">
                             {chat.unreadCount > 99 ? '99+' : chat.unreadCount}
                           </span>
                         )}
                         {lastMsgTime && (
-                          <span className="font-mono text-[9px] text-[#71809B]">
+                          <span className="font-mono text-[10px] text-[#5B687D] tabular-nums">
                             {lastMsgTime}
                           </span>
                         )}
                       </div>
                     </div>
-                    <p className="text-[10px] text-[#A4B0C6] truncate">
+                    <p className="text-xs text-[#5B687D] truncate">
                       {lastMsgText ? (
                         <span>
                           {chat.lastMessage?.senderId === currentUser?._id ? (
-                            <span className="text-[#FFEEA8]">You: </span>
+                            <span className="text-[#1D4ED8] font-medium">You: </span>
                           ) : null}
                           {lastMsgText}
                         </span>
@@ -1217,74 +1224,79 @@ const Messaging = () => {
                       )}
                     </p>
                   </div>
-                </div>
+                </button>
               );
             })}
 
             {filteredChatUsers.length === 0 && !loading && (
-              <div className="p-6 text-center font-mono text-xs text-[#71809B] italic">
+              <div className="p-6 text-center text-xs text-[#5B687D]">
                 No active conversations yet.
               </div>
             )}
           </div>
         </div>
 
-        {/* Right Side: Conversation Panel */}
-        <div className={`flex-1 min-w-0 min-h-0 h-full flex flex-col relative bg-[#202738] ${
+        {/* Right Side: Active Conversation */}
+        <div className={`flex-1 min-w-0 min-h-0 h-full flex flex-col relative bg-white ${
           mobileView === 'list' ? 'hidden md:flex' : 'flex'
         }`}>
           {activeChatUser ? (
             <>
               {/* Header */}
-              <div className="shrink-0 p-3 px-3 sm:px-6 border-b border-[rgba(255,255,255,0.1)] flex items-center justify-between bg-[#202738]">
-                <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+              <div className="shrink-0 p-3 sm:px-5 border-b border-[#E2E8F0] flex items-center justify-between bg-white gap-2">
+                <div className="flex items-center gap-2.5 min-w-0">
                   <button
+                    type="button"
                     onClick={() => setMobileView('list')}
-                    className="md:hidden p-1.5 rounded-lg hover:bg-[#171D2B] text-[#A4B0C6] shrink-0"
-                    aria-label="Back"
+                    className="md:hidden p-2 rounded-lg hover:bg-[#EEF1F6] text-[#475569] shrink-0 cursor-pointer"
+                    aria-label="Back to conversations"
                   >
                     <ArrowLeft size={16} />
                   </button>
 
-                  <div className="w-8 h-8 rounded-full bg-[#2B3F74] text-white font-mono font-bold text-xs flex items-center justify-center shrink-0">
-                    {activeChatUser.isBot ? <Bot size={16} /> : (activeChatUser.fullname?.firstname?.[0] || 'U')}
+                  <div className={`w-9 h-9 rounded-full text-white font-semibold text-xs flex items-center justify-center shrink-0 ${
+                    activeChatUser.isBot ? 'bg-[#0F766E]' : 'bg-[#1D4ED8]'
+                  }`}>
+                    {activeChatUser.isBot ? <Bot size={17} /> : (activeChatUser.fullname?.firstname?.[0] || 'U')}
                   </div>
                   <div className="min-w-0">
-                    <h3 className="font-bold text-xs sm:text-sm text-[#F7F8FC] leading-tight truncate">
+                    <h2 className="font-semibold text-sm text-[#111827] leading-tight truncate">
                       {activeChatUser.fullname?.firstname} {activeChatUser.fullname?.lastname}
-                    </h3>
-                    <div className="flex items-center gap-2 mt-0.5">
+                    </h2>
+                    <div className="flex items-center gap-2 mt-0.5 flex-wrap">
                       {activeChatUser.isBot ? (
-                        <span className="font-mono text-[9px] sm:text-[10px] text-[#FFEEA8] font-medium flex items-center gap-1">
-                          <span className="w-1.5 h-1.5 rounded-full bg-[#FFEEA8]" />
-                          AI TUTOR
+                        <span className="text-xs text-[#115E59] font-medium flex items-center gap-1">
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#0F766E]" />
+                          AI Tutor
                         </span>
                       ) : (
-                        <span className={`font-mono text-[9px] sm:text-[10px] font-medium flex items-center gap-1 ${
+                        <span className={`text-xs font-medium flex items-center gap-1 ${
                           partnerTyping
-                            ? 'text-[#FFEEA8]'
+                            ? 'text-[#1D4ED8]'
                             : isUserOnline(activeChatUser._id)
-                            ? 'text-[#22C55E]'
-                            : 'text-[#71809B]'
+                            ? 'text-[#047857]'
+                            : 'text-[#5B687D]'
                         }`}>
                           <span className={`w-1.5 h-1.5 rounded-full ${
                             partnerTyping
-                              ? 'bg-[#FFEEA8] animate-pulse'
+                              ? 'bg-[#1D4ED8] animate-pulse'
                               : isUserOnline(activeChatUser._id)
-                              ? 'bg-[#22C55E]'
-                              : 'bg-[#71809B]'
+                              ? 'bg-[#10B981]'
+                              : 'bg-[#94A3B8]'
                           }`} />
-                          {partnerTyping ? 'TYPING...' : isUserOnline(activeChatUser._id) ? 'ONLINE' : 'OFFLINE'}
+                          {partnerTyping ? 'Typing...' : isUserOnline(activeChatUser._id) ? 'Online' : 'Offline'}
                         </span>
                       )}
                       {!activeChatUser.isBot && isE2EEActive && (
                         <button
                           type="button"
                           onClick={() => setKeyModalOpen(true)}
-                          className="inline-flex items-center gap-1 text-[9px] font-mono text-[#FFEEA8] bg-[#171D2B] px-2 py-0.5 rounded-full border border-[rgba(255,238,168,0.3)] hover:bg-[#283144] cursor-pointer"
-                          title="Manage E2EE Keys"
+                          className="tag-verified text-[11px] py-0 px-2 cursor-pointer"
+                          title="Manage E2EE keys"
                         >
-                          <Lock size={9} /> <span className="hidden sm:inline">E2E Encrypted</span><span className="sm:hidden">E2EE</span>
+                          <Lock size={10} />
+                          <span className="hidden sm:inline">E2E encrypted</span>
+                          <span className="sm:hidden">E2EE</span>
                         </button>
                       )}
                     </div>
@@ -1292,34 +1304,37 @@ const Messaging = () => {
                 </div>
 
                 {!activeChatUser.isBot ? (
-                  <div className="flex items-center gap-1.5 shrink-0">
+                  <div className="flex items-center gap-2 shrink-0">
                     <button
+                      type="button"
                       onClick={handleOpenSchedule}
-                      className="btn btn-secondary text-xs py-1.5 px-2.5 sm:px-3 flex items-center gap-1.5 font-mono text-[#FFEEA8] border-[rgba(255,238,168,0.25)] hover:bg-[#2B3F74]"
-                      title="Schedule 1:1 session"
+                      className="btn btn-secondary min-h-[36px] text-xs py-1.5 px-3"
+                      title="Schedule 1-on-1 session"
                     >
-                      <Calendar size={13} className="text-[#FFEEA8]" />
+                      <Calendar size={14} className="text-[#1D4ED8]" />
                       <span className="hidden sm:inline">Schedule</span>
                     </button>
 
                     <button
+                      type="button"
                       onClick={() => startCall(activeChatUser)}
-                      className="btn btn-cta text-xs py-1.5 px-2.5 sm:px-3 flex items-center gap-1.5 font-mono"
+                      className="btn btn-primary min-h-[36px] text-xs py-1.5 px-3"
                     >
-                      <Video size={13} />
-                      <span className="hidden sm:inline">Video Call</span>
+                      <Video size={14} />
+                      <span className="hidden sm:inline">Video call</span>
                       <span className="sm:hidden">Call</span>
                     </button>
                   </div>
                 ) : (
                   <div className="flex items-center gap-1 shrink-0">
                     <button
+                      type="button"
                       onClick={handleClearBotChat}
-                      className="btn btn-secondary text-xs py-1.5 px-2.5 sm:px-3 flex items-center gap-1.5 font-mono"
-                      title="Reset SkillBot conversation history"
+                      className="btn btn-secondary min-h-[36px] text-xs py-1.5 px-3"
+                      title="Reset SkillBot conversation"
                     >
-                      <RotateCcw size={13} />
-                      <span className="hidden sm:inline">Reset Chat</span>
+                      <RotateCcw size={14} />
+                      <span className="hidden sm:inline">Reset chat</span>
                     </button>
                   </div>
                 )}
@@ -1329,19 +1344,20 @@ const Messaging = () => {
               <div
                 ref={scrollContainerRef}
                 onScroll={handleScroll}
-                className="flex-1 min-h-0 p-3 sm:p-6 overflow-y-auto overscroll-contain space-y-3 sm:space-y-3.5 bg-[#202738]"
+                className="flex-1 min-h-0 p-4 sm:p-6 overflow-y-auto overscroll-contain space-y-3.5 bg-[#F6F7F9]"
               >
                 {activeChatUser.isBot && (
-                  <div className="mb-4 p-3.5 rounded-xl bg-[#202738] border border-[rgba(255,255,255,0.08)]">
-                    <span className="font-mono text-[10px] text-[#A4B0C6] uppercase block mb-2 font-semibold">
-                      Suggested Prompts
+                  <div className="mb-4 p-4 rounded-xl bg-white border border-[#E2E8F0]">
+                    <span className="text-xs font-semibold text-[#5B687D] block mb-2.5">
+                      Suggested prompts
                     </span>
                     <div className="flex flex-wrap gap-2">
                       {QUICK_PROMPTS.map((p, i) => (
                         <button
+                          type="button"
                           key={i}
                           onClick={() => handleSendMessage(p.prompt)}
-                          className="tag-chip text-xs hover:bg-[#2B3F74] hover:text-white transition-colors cursor-pointer flex items-center gap-1.5"
+                          className="tag-learn hover:bg-[#0F766E] hover:text-white transition-colors cursor-pointer"
                         >
                           {p.icon}
                           <span>{p.label}</span>
@@ -1357,7 +1373,7 @@ const Messaging = () => {
                       type="button"
                       onClick={handleLoadOlderMessages}
                       disabled={loadingOlder}
-                      className="btn btn-secondary text-[11px] font-mono py-1.5 px-3 rounded-full disabled:opacity-50"
+                      className="btn btn-secondary min-h-[34px] text-xs py-1 px-3.5 rounded-full"
                     >
                       {loadingOlder ? 'Loading history...' : 'Load older messages'}
                     </button>
@@ -1365,10 +1381,10 @@ const Messaging = () => {
                 )}
 
                 {!activeChatUser.isBot && isE2EEActive && (
-                  <div className="flex justify-center my-3">
-                    <div className="flex items-center gap-2 px-3.5 py-1.5 bg-[#171D2B] rounded-full border border-[rgba(255,238,168,0.25)] text-[#A4B0C6] text-[10px] font-mono max-w-md text-center">
-                      <Lock size={12} className="text-[#FFEEA8] shrink-0" />
-                      <span>Messages in this conversation are end-to-end encrypted. No one outside of this chat can read them.</span>
+                  <div className="flex justify-center my-2">
+                    <div className="flex items-center gap-2 px-3.5 py-1.5 bg-[#ECFDF5] rounded-full border border-[#A7F3D0] text-[#047857] text-xs max-w-md text-center">
+                      <Lock size={12} className="shrink-0" />
+                      <span>Messages in this conversation are end-to-end encrypted.</span>
                     </div>
                   </div>
                 )}
@@ -1379,36 +1395,35 @@ const Messaging = () => {
                   const isCallRecord = msg.messageType === 'call' || msg.text?.startsWith('📹') || msg.text?.startsWith('📞');
 
                   if (isCallRecord) {
-                    const isMissedOrDeclined = msg.callDetails?.status === 'missed' || 
-                                              msg.callDetails?.status === 'declined' || 
-                                              msg.text?.includes('Missed') || 
+                    const isMissedOrDeclined = msg.callDetails?.status === 'missed' ||
+                                              msg.callDetails?.status === 'declined' ||
+                                              msg.text?.includes('Missed') ||
                                               msg.text?.includes('Declined');
                     return (
-                      <div key={msg._id} className="flex justify-center my-2.5">
-                        <div className="flex items-center gap-3 px-4 py-2.5 bg-[#171D2B] border border-[rgba(255,255,255,0.12)] rounded-xl shadow-sm max-w-md w-full sm:w-auto">
+                      <div key={msg._id} className="flex justify-center my-2">
+                        <div className="flex items-center gap-3 px-4 py-2.5 bg-white border border-[#E2E8F0] rounded-xl shadow-xs max-w-md w-full sm:w-auto">
                           <div className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${
-                            isMissedOrDeclined 
-                              ? 'bg-[#D72E2B]/20 text-[#D72E2B] border border-[rgba(215,46,43,0.3)]' 
-                              : 'bg-[#FFEEA8]/20 text-[#FFEEA8] border border-[rgba(255,238,168,0.3)]'
+                            isMissedOrDeclined
+                              ? 'bg-[#FEF2F2] text-[#B91C1C] border border-[#FECACA]'
+                              : 'bg-[#ECFDF5] text-[#047857] border border-[#A7F3D0]'
                           }`}>
                             <Video size={15} />
                           </div>
                           <div className="flex-grow min-w-0">
-                            <p className="font-mono text-xs font-bold text-[#F7F8FC] truncate">
+                            <p className="text-xs font-semibold text-[#111827] truncate">
                               {msg.text}
                             </p>
-                            <span className="font-mono text-[9px] text-[#A4B0C6] block">
-                              {new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} &bull; {new Date(msg.createdAt).toLocaleDateString([], { month: 'short', day: 'numeric' })}
+                            <span className="font-mono text-[10px] text-[#5B687D] block tabular-nums">
+                              {new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} · {new Date(msg.createdAt).toLocaleDateString([], { month: 'short', day: 'numeric' })}
                             </span>
                           </div>
                           {!activeChatUser.isBot && (
                             <button
                               type="button"
                               onClick={() => startCall(activeChatUser)}
-                              className="px-2.5 py-1 text-[11px] font-mono bg-[#2B3F74] hover:bg-[#385296] text-white rounded-lg shrink-0 transition-colors cursor-pointer"
-                              title="Start Video Call"
+                              className="btn btn-secondary min-h-[32px] px-2.5 py-1 text-xs shrink-0"
                             >
-                              Call Back
+                              Call back
                             </button>
                           )}
                         </div>
@@ -1420,21 +1435,21 @@ const Messaging = () => {
                     <div key={msg._id} className={`flex ${isMe ? 'justify-end' : 'justify-start'}`}>
                       <div className={`max-w-[85%] sm:max-w-[70%] ${isMe ? 'items-end' : 'items-start'} flex flex-col gap-1`}>
                         <div
-                          className={`px-4 py-2.5 rounded-2xl text-xs sm:text-sm leading-relaxed whitespace-pre-wrap ${
+                          className={`px-4 py-2.5 rounded-2xl text-sm leading-relaxed whitespace-pre-wrap ${
                             isMe
-                              ? 'bg-[#2B3F74] text-white font-medium shadow-sm'
+                              ? 'bg-[#1D4ED8] text-white rounded-tr-sm'
                               : isBotMsg
-                              ? 'bg-[#202738] text-[#F7F8FC] border border-[rgba(255,238,168,0.3)] shadow-xs'
-                              : 'bg-[#283144] text-[#F7F8FC] border border-[rgba(255,255,255,0.1)] shadow-xs'
+                              ? 'bg-[#EEFBF9] text-[#111827] border border-[#99E6DC] rounded-tl-sm'
+                              : 'bg-white text-[#111827] border border-[#E2E8F0] rounded-tl-sm'
                           }`}
                         >
                           {msg.isEncrypted && !msg.isDecrypted && msg.text === '[Unable to decrypt message]' ? (
-                            <span className="inline-flex flex-wrap items-center gap-1.5 text-[11px] opacity-85 italic">
-                              <span>Encrypted with a previous device key</span>
+                            <span className="inline-flex flex-wrap items-center gap-1.5 text-xs">
+                              <span>Encrypted with a previous device key.</span>
                               <button
                                 type="button"
                                 onClick={() => setKeyModalOpen(true)}
-                                className="underline text-[#FFEEA8] not-italic font-mono text-[10px] hover:opacity-80 cursor-pointer"
+                                className={`underline font-semibold cursor-pointer ${isMe ? 'text-white' : 'text-[#1D4ED8]'}`}
                               >
                                 Restore key
                               </button>
@@ -1443,18 +1458,18 @@ const Messaging = () => {
                             msg.text
                           )}
                         </div>
-                        <span className="font-mono text-[9px] text-[#71809B] px-1 flex items-center gap-1">
+                        <span className="font-mono text-[10px] text-[#5B687D] px-1 flex items-center gap-1 tabular-nums">
                           {msg.isEncrypted && (
-                            <span className="text-[#FFEEA8] inline-flex items-center" title="End-to-End Encrypted">
-                              <Lock size={9} />
+                            <span className="text-[#047857] inline-flex items-center" title="End-to-End Encrypted">
+                              <Lock size={10} />
                             </span>
                           )}
                           {new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                           {isMe && !isBotMsg && (
                             msg.isSeen ? (
-                              <CheckCheck size={12} className="text-[#FFEEA8]" title="Seen" />
+                              <CheckCheck size={13} className="text-[#1D4ED8]" title="Seen" />
                             ) : (
-                              <Check size={12} className="text-[#71809B]" title="Sent" />
+                              <Check size={13} className="text-[#5B687D]" title="Sent" />
                             )
                           )}
                         </span>
@@ -1463,10 +1478,9 @@ const Messaging = () => {
                   );
                 })}
 
-                {/* Shimmer skeleton for bot response (no circular spinner per DESIGN.md) */}
                 {botLoading && (
                   <div className="flex justify-start w-64">
-                    <div className="p-3 rounded-xl bg-[#202738] border border-[rgba(255,255,255,0.1)] w-full space-y-2">
+                    <div className="p-3.5 rounded-xl bg-white border border-[#E2E8F0] w-full space-y-2">
                       <div className="h-3 w-1/3 skeleton-shimmer" />
                       <div className="h-4 w-full skeleton-shimmer" />
                       <div className="h-4 w-4/5 skeleton-shimmer" />
@@ -1477,21 +1491,22 @@ const Messaging = () => {
                 <div ref={messagesEndRef} />
               </div>
 
-              {/* Floating Pill: Jump to latest message when scrolled up */}
+              {/* Jump to latest */}
               {showScrollBottomPill && (
                 <div className="absolute bottom-16 left-1/2 -translate-x-1/2 z-20">
                   <button
+                    type="button"
                     onClick={() => scrollToBottom('smooth')}
-                    className="btn btn-primary text-xs py-1.5 px-3.5 flex items-center gap-1.5 font-mono shadow-xl border border-[rgba(255,255,255,0.2)]"
+                    className="btn btn-primary min-h-[34px] text-xs py-1.5 px-3.5 rounded-full shadow-lg"
                   >
                     <ArrowDown size={13} />
-                    <span>New message &bull; Jump to latest</span>
+                    <span>Jump to latest</span>
                   </button>
                 </div>
               )}
 
               {/* Input Area */}
-              <div className="shrink-0 p-2.5 sm:p-3.5 border-t border-[rgba(255,255,255,0.1)] bg-[#202738]">
+              <div className="shrink-0 p-3 sm:p-3.5 border-t border-[#E2E8F0] bg-white">
                 <form
                   onSubmit={(e) => {
                     e.preventDefault();
@@ -1499,27 +1514,32 @@ const Messaging = () => {
                   }}
                   className="flex gap-2 items-center"
                 >
+                  <label htmlFor="chat-message-input" className="sr-only">
+                    {activeChatUser.isBot ? 'Ask SkillBot' : 'Write a message'}
+                  </label>
                   <input
+                    id="chat-message-input"
                     type="text"
                     value={newMessage}
                     onChange={handleMessageInputChange}
                     onBlur={() => emitTypingStatus(false)}
-                    placeholder={activeChatUser.isBot ? "Ask SkillBot anything..." : "Write a message..."}
-                    className="input-field text-xs sm:text-sm py-2 px-3 rounded-xl bg-[#171D2B]"
+                    placeholder={activeChatUser.isBot ? 'Ask SkillBot anything...' : 'Write a message...'}
+                    className="input-field py-2.5 text-sm bg-[#F6F7F9]"
                   />
                   <button
                     type="submit"
                     disabled={!newMessage.trim()}
-                    className="btn btn-primary text-xs py-2 px-3 sm:px-4 rounded-xl shrink-0 disabled:opacity-40"
+                    className="btn btn-primary px-4 shrink-0"
+                    aria-label="Send message"
                   >
-                    <Send size={14} />
+                    <Send size={15} />
                     <span className="hidden sm:inline">Send</span>
                   </button>
                 </form>
               </div>
             </>
           ) : (
-            <div className="flex-grow flex items-center justify-center p-6 text-center text-[#A4B0C6]">
+            <div className="flex-grow flex items-center justify-center p-6 text-center text-sm text-[#5B687D]">
               Select a conversation to start chatting.
             </div>
           )}
@@ -1528,48 +1548,57 @@ const Messaging = () => {
 
       {/* In-Chat Schedule Modal */}
       {scheduleModalOpen && activeChatUser && (
-        <div className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
-          <div className="z-[300] ui-card rounded-2xl max-w-md w-full p-6 bg-[#283144] border border-[rgba(255,255,255,0.15)] shadow-2xl space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-[rgba(255,255,255,0.1)]">
-              <div>
-                <span className="font-mono text-[10px] text-[#FFEEA8] uppercase font-semibold">Coordinate Session</span>
-                <h3 className="heading-h2 text-base text-[#F7F8FC]">
-                  Schedule with {activeChatUser.fullname?.firstname}
-                </h3>
-              </div>
+        <div
+          className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-[#0C111B]/60 backdrop-blur-xs"
+          onClick={() => setScheduleModalOpen(false)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="chat-schedule-title"
+            onClick={(e) => e.stopPropagation()}
+            className="z-[300] ui-card max-w-md w-full p-6 shadow-2xl space-y-4"
+          >
+            <div className="flex items-center justify-between pb-3 border-b border-[#E2E8F0]">
+              <h2 id="chat-schedule-title" className="heading-h2 text-base text-[#111827]">
+                Schedule with {activeChatUser.fullname?.firstname}
+              </h2>
               <button
+                type="button"
                 onClick={() => setScheduleModalOpen(false)}
-                className="p-1.5 rounded-xl hover:bg-[#171D2B] text-[#A4B0C6] hover:text-[#F7F8FC]"
+                className="p-2 rounded-lg hover:bg-[#EEF1F6] text-[#475569] hover:text-[#111827] cursor-pointer"
+                aria-label="Close"
               >
                 <X size={18} />
               </button>
             </div>
 
             <form onSubmit={handleConfirmSchedule} className="space-y-4">
-              <div>
-                <label className="font-mono text-[10px] text-[#A4B0C6] uppercase font-semibold block mb-1.5">Pick Date</label>
+              <div className="input-group">
+                <label htmlFor="chat-schedule-date" className="input-label">Date</label>
                 <input
+                  id="chat-schedule-date"
                   type="date"
                   value={scheduleDate}
                   min={new Date().toISOString().split('T')[0]}
                   onChange={(e) => setScheduleDate(e.target.value)}
-                  className="input-field w-full py-2 px-3 text-xs rounded-xl bg-[#171D2B]"
+                  className="input-field"
                   required
                 />
               </div>
 
               <div>
-                <label className="font-mono text-[10px] text-[#A4B0C6] uppercase font-semibold block mb-1.5">Select Time Slot</label>
+                <span className="input-label block mb-2">Time slot</span>
                 <div className="grid grid-cols-3 gap-2">
                   {TIME_SLOTS.map((s) => (
                     <button
                       key={s.time}
                       type="button"
                       onClick={() => setScheduleSlot(s.time)}
-                      className={`p-2 rounded-xl text-center border text-xs font-semibold ${
+                      className={`p-2 rounded-lg text-center border text-xs font-semibold transition-colors cursor-pointer tabular-nums ${
                         scheduleSlot === s.time
-                          ? 'bg-[#2B3F74] text-white border-[#FFEEA8]'
-                          : 'bg-[#171D2B] text-[#A4B0C6] border-[rgba(255,255,255,0.08)]'
+                          ? 'bg-[#1D4ED8] text-white border-[#1D4ED8]'
+                          : 'bg-white text-[#475569] border-[#E2E8F0] hover:border-[#CBD5E1]'
                       }`}
                     >
                       {s.label}
@@ -1579,17 +1608,17 @@ const Messaging = () => {
               </div>
 
               <div>
-                <label className="font-mono text-[10px] text-[#A4B0C6] uppercase font-semibold block mb-1.5">Duration</label>
+                <span className="input-label block mb-2">Duration</span>
                 <div className="grid grid-cols-3 gap-2">
                   {[30, 45, 60].map((mins) => (
                     <button
                       key={mins}
                       type="button"
                       onClick={() => setScheduleDuration(mins)}
-                      className={`p-2 rounded-xl text-center border text-xs font-semibold ${
+                      className={`p-2 rounded-lg text-center border text-xs font-semibold transition-colors cursor-pointer tabular-nums ${
                         scheduleDuration === mins
-                          ? 'bg-[#2B3F74] text-white border-[#FFEEA8]'
-                          : 'bg-[#171D2B] text-[#A4B0C6] border-[rgba(255,255,255,0.08)]'
+                          ? 'bg-[#1D4ED8] text-white border-[#1D4ED8]'
+                          : 'bg-white text-[#475569] border-[#E2E8F0] hover:border-[#CBD5E1]'
                       }`}
                     >
                       {mins} mins
@@ -1602,16 +1631,16 @@ const Messaging = () => {
                 <button
                   type="button"
                   onClick={() => setScheduleModalOpen(false)}
-                  className="flex-1 btn btn-secondary text-xs py-2 rounded-xl"
+                  className="flex-1 btn btn-secondary"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={scheduling}
-                  className="flex-1 btn btn-primary text-xs py-2 rounded-xl"
+                  className="flex-1 btn btn-primary"
                 >
-                  {scheduling ? 'Scheduling...' : 'Confirm & Share'}
+                  {scheduling ? 'Scheduling...' : 'Confirm & share'}
                 </button>
               </div>
             </form>
@@ -1621,74 +1650,82 @@ const Messaging = () => {
 
       {/* E2EE Key Backup & Recovery Modal */}
       {keyModalOpen && (
-        <div className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
-          <div className="z-[300] ui-card rounded-2xl max-w-md w-full p-6 bg-[#283144] border border-[rgba(255,255,255,0.15)] shadow-2xl space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-[rgba(255,255,255,0.1)]">
-              <div>
-                <span className="font-mono text-[10px] text-[#FFEEA8] uppercase font-semibold">End-to-End Encryption</span>
-                <h3 className="heading-h2 text-base text-[#F7F8FC]">
-                  Encryption Key Backup
-                </h3>
-              </div>
+        <div
+          className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-[#0C111B]/60 backdrop-blur-xs"
+          onClick={() => setKeyModalOpen(false)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="key-backup-title"
+            onClick={(e) => e.stopPropagation()}
+            className="z-[300] ui-card max-w-md w-full p-6 shadow-2xl space-y-4"
+          >
+            <div className="flex items-center justify-between pb-3 border-b border-[#E2E8F0]">
+              <h2 id="key-backup-title" className="heading-h2 text-base text-[#111827]">
+                Encryption key backup
+              </h2>
               <button
                 type="button"
                 onClick={() => setKeyModalOpen(false)}
-                className="p-1.5 rounded-xl hover:bg-[#171D2B] text-[#A4B0C6] hover:text-[#F7F8FC]"
+                className="p-2 rounded-lg hover:bg-[#EEF1F6] text-[#475569] hover:text-[#111827] cursor-pointer"
+                aria-label="Close"
               >
                 <X size={18} />
               </button>
             </div>
 
-            <p className="text-xs text-[#A4B0C6] leading-relaxed">
-              Encryption keys now sync automatically whenever you sign in with your password. If you stayed signed in from an older session or switched ports, enter your account password below to unlock or back up your keys immediately.
+            <p className="text-xs text-[#475569] leading-relaxed">
+              Encryption keys sync automatically when you sign in with your password. If you switched devices or ports, enter your account password below to unlock or back up your keys now.
             </p>
 
-            <form onSubmit={handlePasswordVaultSync} className="space-y-2.5 p-3.5 rounded-xl bg-[#171D2B] border border-[rgba(255,238,168,0.2)]">
-              <label className="font-mono text-[10px] text-[#FFEEA8] uppercase font-semibold block">
-                {currentUser?.encryptedKeyBackup ? 'Unlock Synced Key Vault' : 'Enable Auto-Sync Vault'}
+            <form onSubmit={handlePasswordVaultSync} className="space-y-3 p-4 rounded-xl bg-[#F6F7F9]">
+              <label htmlFor="vault-password" className="input-label text-xs">
+                {currentUser?.encryptedKeyBackup ? 'Unlock synced key vault' : 'Enable auto-sync vault'}
               </label>
               <input
+                id="vault-password"
                 type="password"
                 value={vaultPassword}
                 onChange={(e) => setVaultPassword(e.target.value)}
                 placeholder="Enter your SkillSwap account password"
                 required
-                className="input-field w-full py-2 px-3 text-xs rounded-xl bg-[#202738]"
+                className="input-field py-2 text-sm bg-white"
               />
               <button
                 type="submit"
                 disabled={syncingVault || !vaultPassword}
-                className="w-full btn btn-primary text-xs py-2 rounded-xl flex items-center justify-center gap-1.5 disabled:opacity-50"
+                className="w-full btn btn-primary text-xs"
               >
                 <KeyRound size={14} />
                 <span>
                   {syncingVault
                     ? 'Syncing...'
                     : currentUser?.encryptedKeyBackup
-                    ? 'Unlock & Decrypt Messages'
-                    : 'Save Encrypted Key Vault'}
+                    ? 'Unlock & decrypt messages'
+                    : 'Save encrypted key vault'}
                 </span>
               </button>
             </form>
 
-            <details className="pt-2 border-t border-[rgba(255,255,255,0.08)] text-xs text-[#A4B0C6]">
-              <summary className="cursor-pointer font-mono text-[10px] uppercase tracking-wider hover:text-[#FFEEA8] select-none">
-                Advanced: Manual JSON Backup
+            <details className="pt-2 border-t border-[#E2E8F0] text-xs text-[#475569]">
+              <summary className="cursor-pointer font-semibold text-[#111827] hover:text-[#1D4ED8] select-none py-1">
+                Advanced: Manual JSON backup
               </summary>
               <div className="mt-3 space-y-3">
                 <div className="flex gap-2">
                   <button
                     type="button"
                     onClick={handleExportKeys}
-                    className="flex-1 btn btn-secondary text-xs py-2 rounded-xl flex items-center justify-center gap-1.5"
+                    className="flex-1 btn btn-secondary text-xs py-2"
                   >
                     <Download size={14} />
-                    <span>Download Backup</span>
+                    <span>Download backup</span>
                   </button>
                   <button
                     type="button"
                     onClick={handleCopyKeyBackup}
-                    className="flex-1 btn btn-secondary text-xs py-2 rounded-xl flex items-center justify-center gap-1.5"
+                    className="flex-1 btn btn-secondary text-xs py-2"
                   >
                     <KeyRound size={14} />
                     <span>Copy JSON</span>
@@ -1696,20 +1733,22 @@ const Messaging = () => {
                 </div>
 
                 <form onSubmit={handleImportKeys} className="space-y-2">
+                  <label htmlFor="key-json-import" className="sr-only">Paste exported key backup JSON</label>
                   <textarea
+                    id="key-json-import"
                     rows={3}
                     value={backupInput}
                     onChange={(e) => setBackupInput(e.target.value)}
                     placeholder='Paste your exported {"version":1,"privateJwk":...} backup here'
-                    className="input-field w-full p-2.5 text-[11px] font-mono rounded-xl bg-[#171D2B]"
+                    className="input-field p-2.5 text-xs font-mono bg-[#F6F7F9]"
                   />
                   <button
                     type="submit"
                     disabled={importingKeys || !backupInput.trim()}
-                    className="w-full btn btn-secondary text-xs py-2 rounded-xl flex items-center justify-center gap-1.5 disabled:opacity-50"
+                    className="w-full btn btn-secondary text-xs py-2"
                   >
                     <Upload size={14} />
-                    <span>{importingKeys ? 'Restoring...' : 'Restore From JSON'}</span>
+                    <span>{importingKeys ? 'Restoring...' : 'Restore from JSON'}</span>
                   </button>
                 </form>
               </div>

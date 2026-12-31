@@ -31,7 +31,6 @@ const UserProfile = () => {
   const [skillsToLearn, setSkillsToLearn] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  // Rating state
   const [showRatingModal, setShowRatingModal] = useState(false);
   const [rating, setRating] = useState(5);
   const [hoverRating, setHoverRating] = useState(0);
@@ -89,11 +88,20 @@ const UserProfile = () => {
     }
   }, [id, currentUser, navigate, fetchUserData, checkConnection]);
 
+  useEffect(() => {
+    if (!showRatingModal) return undefined;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setShowRatingModal(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [showRatingModal]);
+
   const handleRateSubmit = async (e) => {
     e.preventDefault();
     try {
       await userService.rateUser(id, { rating, review });
-      toast.success('Rating submitted successfully');
+      toast.success('Review submitted');
       setShowRatingModal(false);
       setReview('');
       fetchUserData();
@@ -104,7 +112,7 @@ const UserProfile = () => {
 
   const handleShareProfile = () => {
     navigator.clipboard.writeText(window.location.href);
-    toast.success('Profile permalink copied');
+    toast.success('Profile link copied');
   };
 
   const handleInitiateSwap = () => {
@@ -118,11 +126,11 @@ const UserProfile = () => {
 
   if (loading) {
     return (
-      <div className="max-w-[1280px] mx-auto px-6 py-24 text-center">
+      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 py-24 text-center">
         <div className="max-w-md mx-auto space-y-4">
-          <div className="h-6 w-48 mx-auto skeleton-shimmer rounded-xl" />
+          <div className="h-6 w-48 mx-auto skeleton-shimmer" />
           <div className="h-28 w-full skeleton-shimmer rounded-xl" />
-          <p className="font-mono text-xs text-[#71809B]">RETRIEVING PEER IDENTITY...</p>
+          <p className="text-sm text-[#5B687D]">Loading profile...</p>
         </div>
       </div>
     );
@@ -130,15 +138,16 @@ const UserProfile = () => {
 
   if (!profileUser) {
     return (
-      <div className="max-w-[1280px] mx-auto px-6 py-24 text-center">
-        <div className="ui-card max-w-md mx-auto p-8 bg-[#283144] border border-[rgba(255,255,255,0.12)] rounded-2xl space-y-4">
-          <h2 className="heading-h2 text-[#F7F8FC]">Member Not Found</h2>
-          <p className="body-md text-xs text-[#A4B0C6]">
-            This peer profile could not be loaded or does not exist.
+      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 py-24 text-center">
+        <div className="ui-card max-w-md mx-auto p-8 space-y-4">
+          <h1 className="heading-h2 text-[#111827]">Member not found</h1>
+          <p className="text-sm text-[#475569]">
+            This profile could not be loaded or does not exist.
           </p>
           <button
+            type="button"
             onClick={() => navigate('/marketplace')}
-            className="btn btn-primary text-xs py-2.5 px-5 rounded-xl"
+            className="btn btn-primary"
           >
             Back to Marketplace
           </button>
@@ -148,80 +157,85 @@ const UserProfile = () => {
   }
 
   return (
-    <div className="max-w-[1280px] mx-auto px-4 sm:px-6 py-6 sm:py-10">
-      
-      {/* Profile Header Hero */}
-      <div className="ui-card p-6 sm:p-8 mb-10 bg-[#283144] border border-[rgba(255,255,255,0.12)] rounded-2xl">
-        <div className="flex flex-col md:flex-row gap-8 items-start md:items-center justify-between">
-          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-6">
-            <div className="relative group shrink-0">
-              <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl overflow-hidden border-2 border-[rgba(255,255,255,0.2)] bg-[#171D2B] shadow-md">
+    <div className="max-w-[1280px] mx-auto px-4 sm:px-6 py-8 sm:py-10">
+      {/* Profile Header */}
+      <div className="ui-card p-6 sm:p-8 mb-8">
+        <div className="flex flex-col md:flex-row gap-6 items-start md:items-center justify-between">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-5">
+            <div className="relative shrink-0">
+              <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden border border-[#E2E8F0] bg-[#EEF1F6]">
                 <img
                   src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${profileUser.fullname?.firstname || 'User'}`}
                   alt={profileUser.fullname?.firstname}
                   className="w-full h-full object-cover"
                 />
               </div>
-              <div className="absolute -bottom-1 -right-1 w-7 h-7 bg-[#FFEEA8] text-[#202738] rounded-xl flex items-center justify-center font-bold shadow-md">
-                <CheckCircle2 size={15} />
-              </div>
+              {isUserVerified(profileUser) && (
+                <div className="absolute -bottom-1 -right-1 w-6 h-6 bg-[#047857] text-white rounded-full flex items-center justify-center ring-2 ring-white">
+                  <CheckCircle2 size={14} />
+                </div>
+              )}
             </div>
 
             <div>
-              <div className="flex flex-wrap items-center gap-2 mb-2">
-                <h1 className="heading-h1 text-2xl sm:text-3xl text-[#F7F8FC]">
+              <div className="flex flex-wrap items-center gap-2 mb-1.5">
+                <h1 className="heading-h1 text-2xl sm:text-3xl text-[#111827]">
                   {profileUser.fullname?.firstname} {profileUser.fullname?.lastname}
                 </h1>
-                <span className="tag-chip text-[10px]">{getVerificationLabel(profileUser)}</span>
+                <span className="tag-neutral">{getVerificationLabel(profileUser)}</span>
                 {isUserVerified(profileUser) && (
-                  <span className="tag-chip text-[10px] bg-[rgba(255,238,168,0.12)] text-[#FFEEA8] border-[rgba(255,238,168,0.3)]">
-                    <CheckCircle2 size={10} className="inline mr-1" />
-                    VERIFIED
+                  <span className="tag-verified">
+                    <CheckCircle2 size={11} />
+                    Verified
                   </span>
                 )}
                 {profileUser.averageRating ? (
-                  <span className="tag-chip text-[10px] bg-[#202738] text-[#F7F8FC] border-[rgba(255,255,255,0.15)]">
-                    <Star size={11} fill="currentColor" className="inline mr-1 text-[#FFA502]" />
-                    {profileUser.averageRating?.toFixed(1) || '5.0'} RATING
+                  <span className="tag-warning tabular-nums">
+                    <Star size={11} fill="currentColor" className="text-[#D97706]" />
+                    {profileUser.averageRating?.toFixed(1) || '5.0'}
                   </span>
                 ) : null}
               </div>
 
-              <p className="font-mono text-xs text-[#FFEEA8] uppercase tracking-wider mb-2 font-semibold">
+              <p className="text-sm font-medium text-[#1D4ED8] mb-2">
                 {profileUser.role || 'Member'}
               </p>
 
-              <div className="flex flex-wrap gap-4 text-xs text-[#A4B0C6] font-mono">
-                <span className="flex items-center gap-1.5"><MapPin size={13} className="text-[#2B3F74]" /> {profileUser.location || 'Remote'}</span>
+              <div className="flex flex-wrap gap-4 text-xs text-[#5B687D]">
                 <span className="flex items-center gap-1.5">
-                  <ShieldCheck size={13} className={isUserVerified(profileUser) ? "text-[#FFEEA8]" : "text-[#71809B]"} />
-                  <span>{isUserVerified(profileUser) ? "Verified Swap Standing" : "Unverified (Pending 1st Swap)"}</span>
+                  <MapPin size={13} /> {profileUser.location || 'Remote'}
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <ShieldCheck size={13} className={isUserVerified(profileUser) ? 'text-[#047857]' : 'text-[#5B687D]'} />
+                  <span>{isUserVerified(profileUser) ? 'Verified swap standing' : 'Unverified (pending 1st swap)'}</span>
                 </span>
               </div>
             </div>
           </div>
 
-          {/* Action Buttons */}
-          <div className="flex flex-wrap gap-2.5 w-full md:w-auto">
+          <div className="flex flex-wrap gap-2 w-full md:w-auto">
             {hasConnection ? (
               <>
                 <button
+                  type="button"
                   onClick={() => startCall(profileUser)}
-                  className="btn btn-primary text-xs py-2 px-4 flex items-center gap-1.5 rounded-xl"
+                  className="btn btn-primary text-xs"
                 >
                   <Video size={14} />
-                  <span>Start Call</span>
+                  <span>Start call</span>
                 </button>
                 <button
+                  type="button"
                   onClick={() => navigate('/messages', { state: { partnerId: profileUser._id } })}
-                  className="btn btn-secondary text-xs py-2 px-4 flex items-center gap-1.5 rounded-xl"
+                  className="btn btn-secondary text-xs"
                 >
                   <MessageSquare size={14} />
                   <span>Message</span>
                 </button>
                 <button
+                  type="button"
                   onClick={() => setShowRatingModal(true)}
-                  className="btn btn-secondary text-xs py-2 px-3 flex items-center gap-1.5 rounded-xl"
+                  className="btn btn-secondary text-xs"
                 >
                   <Star size={14} />
                   <span>Rate</span>
@@ -229,18 +243,20 @@ const UserProfile = () => {
               </>
             ) : (
               <button
+                type="button"
                 onClick={handleInitiateSwap}
-                className="btn btn-cta text-xs py-2 px-4 flex items-center gap-1.5 rounded-xl"
+                className="btn btn-primary text-xs"
               >
-                <span>Propose Swap</span>
+                <span>Propose swap</span>
                 <ArrowRight size={14} />
               </button>
             )}
 
             <button
+              type="button"
               onClick={handleShareProfile}
-              className="btn btn-secondary text-xs p-2 rounded-xl"
-              title="Share Profile"
+              className="btn btn-secondary px-3"
+              aria-label="Share profile"
             >
               <Share2 size={15} />
             </button>
@@ -250,63 +266,52 @@ const UserProfile = () => {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <div className="lg:col-span-2 space-y-8">
-          
-          {/* About Section */}
-          <section className="ui-card p-6 bg-[#283144] border border-[rgba(255,255,255,0.12)] rounded-2xl">
-            <div className="flex items-center justify-between mb-3 border-b border-[rgba(255,255,255,0.08)] pb-2">
-              <h2 className="heading-h2 text-base text-[#F7F8FC]">About {profileUser.fullname?.firstname}</h2>
-              <span className="font-mono text-[10px] text-[#71809B]">SYNOPSIS</span>
-            </div>
-            <p className="body-md text-sm text-[#A4B0C6] leading-relaxed">
-              {profileUser.bio || "Passionate about learning new skills, collaborating on projects, and sharing knowledge."}
+          {/* About */}
+          <section className="ui-card p-6">
+            <h2 className="heading-h2 text-base text-[#111827] mb-3 pb-2 border-b border-[#E2E8F0]">
+              About {profileUser.fullname?.firstname}
+            </h2>
+            <p className="text-sm text-[#475569] leading-relaxed prose-measure">
+              {profileUser.bio || 'Passionate about learning new skills, collaborating on projects, and sharing knowledge.'}
             </p>
           </section>
 
           {/* Skills Grid */}
           <section className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            
-            {/* Offering Skills */}
-            <div className="ui-card p-6 bg-[#283144] border border-[rgba(255,255,255,0.12)] rounded-2xl">
-              <div className="flex items-center justify-between mb-4 pb-2 border-b border-[rgba(255,255,255,0.08)]">
-                <div>
-                  <span className="tag-chip text-[9px] mb-1 inline-block">OFFERING</span>
-                  <h3 className="heading-h2 text-sm text-[#F7F8FC]">Teaches</h3>
-                </div>
-                <span className="font-mono text-xs font-semibold text-[#FFEEA8]">
-                  {offeredSkills.length} Skills
+            <div className="ui-card p-6">
+              <div className="flex items-center justify-between mb-4 pb-2 border-b border-[#E2E8F0]">
+                <h2 className="heading-h2 text-base text-[#1E40AF]">Teaches</h2>
+                <span className="text-xs font-semibold text-[#5B687D] tabular-nums">
+                  {offeredSkills.length} skills
                 </span>
               </div>
               <div className="flex flex-wrap gap-2">
                 {offeredSkills.map((sk, i) => (
-                  <span key={i} className="tag-chip text-[11px]">
+                  <span key={i} className="tag-teach">
                     {sk}
                   </span>
                 ))}
                 {offeredSkills.length === 0 && (
-                  <p className="text-xs text-[#71809B] italic py-2 font-mono">No skills registered yet.</p>
+                  <p className="text-xs text-[#5B687D] py-1">No skills registered yet.</p>
                 )}
               </div>
             </div>
 
-            {/* Seeking Skills */}
-            <div className="ui-card p-6 bg-[#283144] border border-[rgba(255,255,255,0.12)] rounded-2xl">
-              <div className="flex items-center justify-between mb-4 pb-2 border-b border-[rgba(255,255,255,0.08)]">
-                <div>
-                  <span className="tag-chip text-[9px] mb-1 inline-block">SEEKING</span>
-                  <h3 className="heading-h2 text-sm text-[#F7F8FC]">Wants to Learn</h3>
-                </div>
-                <span className="font-mono text-xs font-semibold text-[#FFEEA8]">
-                  {skillsToLearn.length} Targets
+            <div className="ui-card p-6">
+              <div className="flex items-center justify-between mb-4 pb-2 border-b border-[#E2E8F0]">
+                <h2 className="heading-h2 text-base text-[#115E59]">Wants to learn</h2>
+                <span className="text-xs font-semibold text-[#5B687D] tabular-nums">
+                  {skillsToLearn.length} goals
                 </span>
               </div>
               <div className="flex flex-wrap gap-2">
                 {skillsToLearn.map((sk, i) => (
-                  <span key={i} className="px-2.5 py-1 rounded-xl bg-[#171D2B] border border-[rgba(255,255,255,0.1)] text-xs text-[#A4B0C6] font-mono">
+                  <span key={i} className="tag-learn">
                     {sk}
                   </span>
                 ))}
                 {skillsToLearn.length === 0 && (
-                  <p className="text-xs text-[#71809B] italic py-2 font-mono">Open to all technical exchanges.</p>
+                  <p className="text-xs text-[#5B687D] py-1">Open to all reciprocal exchanges.</p>
                 )}
               </div>
             </div>
@@ -314,113 +319,123 @@ const UserProfile = () => {
 
           {/* Showcases */}
           <section className="space-y-4">
-            <div className="flex items-center justify-between">
-              <h2 className="heading-h2 text-base text-[#F7F8FC]">Portfolio Showcases ({posts.length})</h2>
-              <span className="font-mono text-[10px] text-[#71809B]">ARTIFACTS</span>
-            </div>
+            <h2 className="heading-h2 text-base text-[#111827]">Showcases ({posts.length})</h2>
 
             <div className="space-y-4">
               {posts.map(post => (
-                <div key={post._id} className="ui-card p-5 bg-[#283144] border border-[rgba(255,255,255,0.12)] rounded-2xl">
-                  <p className="font-mono text-[10px] text-[#71809B] mb-2">
-                    Posted on {new Date(post.createdAt).toLocaleDateString()}
+                <article key={post._id} className="ui-card p-5">
+                  <p className="font-mono text-xs text-[#5B687D] mb-2 tabular-nums">
+                    {new Date(post.createdAt).toLocaleDateString()}
                   </p>
-                  <p className="body-md text-sm text-[#F7F8FC] mb-4 whitespace-pre-wrap leading-relaxed">{post.content}</p>
+                  <p className="text-sm text-[#111827] mb-4 whitespace-pre-wrap leading-relaxed prose-measure">
+                    {post.content}
+                  </p>
 
                   {post.mediaUrl && (
-                    <div className="rounded-2xl overflow-hidden aspect-video bg-[#171D2B] max-h-64 border border-[rgba(255,255,255,0.08)]">
+                    <div className="rounded-lg overflow-hidden aspect-video bg-[#111827] max-h-64 border border-[#E2E8F0]">
                       {post.mediaType === 'video' ? (
                         <video src={post.mediaUrl} controls className="w-full h-full object-contain" />
                       ) : (
-                        <img src={post.mediaUrl} alt="" className="w-full h-full object-cover" />
+                        <img src={post.mediaUrl} alt="Showcase media" className="w-full h-full object-cover" />
                       )}
                     </div>
                   )}
-                </div>
+                </article>
               ))}
 
               {posts.length === 0 && (
-                <div className="p-8 text-center ui-card bg-[#202738] border-dashed border-[rgba(255,255,255,0.15)] rounded-2xl">
-                  <p className="text-xs text-[#71809B] font-mono">No showcases published yet.</p>
+                <div className="p-8 text-center ui-card">
+                  <p className="text-sm text-[#5B687D]">No showcases published yet.</p>
                 </div>
               )}
             </div>
           </section>
 
-          {/* Partner Reviews */}
-          <section className="ui-card p-6 bg-[#283144] border border-[rgba(255,255,255,0.12)] space-y-4 rounded-2xl">
-            <div className="flex items-center justify-between pb-2 border-b border-[rgba(255,255,255,0.08)]">
-              <h2 className="heading-h2 text-base text-[#F7F8FC]">Peer Endorsements & Reviews</h2>
-              <span className="font-mono text-[10px] text-[#71809B]">PROOF OF EXCHANGE</span>
-            </div>
+          {/* Peer Reviews */}
+          <section className="ui-card p-6 space-y-4">
+            <h2 className="heading-h2 text-base text-[#111827] pb-2 border-b border-[#E2E8F0]">
+              Peer reviews
+            </h2>
 
-            <div className="space-y-3">
+            <div className="divide-y divide-[#E2E8F0]">
               {profileUser.ratings?.map((r, i) => (
-                <div key={i} className="p-4 rounded-xl bg-[#202738] border border-[rgba(255,255,255,0.08)] space-y-1">
+                <div key={i} className="py-3.5 first:pt-0 last:pb-0 space-y-1">
                   <div className="flex justify-between items-center">
-                    <span className="font-bold text-xs text-[#F7F8FC]">{r.user?.fullname?.firstname || 'Verified Partner'}</span>
-                    <div className="flex text-[#FFA502]">
+                    <span className="font-semibold text-sm text-[#111827]">
+                      {r.user?.fullname?.firstname || 'Verified Partner'}
+                    </span>
+                    <div className="flex text-[#D97706]">
                       {[...Array(5)].map((_, j) => (
-                        <Star key={j} size={11} fill={j < r.rating ? "currentColor" : "none"} />
+                        <Star key={j} size={13} fill={j < r.rating ? 'currentColor' : 'none'} />
                       ))}
                     </div>
                   </div>
-                  <p className="body-md text-xs text-[#A4B0C6]">{r.review}</p>
+                  <p className="text-sm text-[#475569] leading-relaxed">{r.review}</p>
                 </div>
               ))}
               {(!profileUser.ratings || profileUser.ratings.length === 0) && (
-                <p className="text-xs text-[#71809B] italic py-2 font-mono">No reviews recorded yet. Propose a swap to earn the first testimonial!</p>
+                <p className="text-sm text-[#5B687D] py-2">No reviews recorded yet.</p>
               )}
             </div>
           </section>
         </div>
 
-        {/* Sidebar Standing */}
-        <div className="space-y-6">
-          <div className="ui-card p-6 bg-[#202738] border border-[rgba(255,255,255,0.12)] space-y-4 rounded-2xl">
-            <div className="flex items-center justify-between pb-2 border-b border-[rgba(255,255,255,0.08)]">
-              <h3 className="heading-h2 text-xs text-[#F7F8FC] uppercase font-semibold">Swap Standing</h3>
-              <span className="tag-chip text-[9px]">ACTIVE</span>
-            </div>
-            <div className="space-y-3 text-xs">
-              <div className="flex items-center justify-between pb-2 border-b border-[rgba(255,255,255,0.06)]">
-                <span className="text-[#A4B0C6]">Peer Reviews</span>
-                <span className="font-mono font-bold text-[#FFEEA8]">{profileUser.totalRatings || 0}</span>
+        {/* Sidebar */}
+        <aside className="space-y-6">
+          <div className="ui-card p-6 space-y-4">
+            <h2 className="heading-h2 text-base text-[#111827] pb-2 border-b border-[#E2E8F0]">
+              Swap standing
+            </h2>
+            <div className="divide-y divide-[#E2E8F0] text-xs">
+              <div className="flex items-center justify-between py-2.5 first:pt-0">
+                <span className="text-[#5B687D]">Peer reviews</span>
+                <span className="font-semibold text-[#111827] tabular-nums">{profileUser.totalRatings || 0}</span>
               </div>
-              <div className="flex items-center justify-between pb-2 border-b border-[rgba(255,255,255,0.06)]">
-                <span className="text-[#A4B0C6]">Showcases Shared</span>
-                <span className="font-bold text-[#F7F8FC]">{posts.length}</span>
+              <div className="flex items-center justify-between py-2.5">
+                <span className="text-[#5B687D]">Showcases shared</span>
+                <span className="font-semibold text-[#111827] tabular-nums">{posts.length}</span>
               </div>
-              <div className="flex items-center justify-between">
-                <span className="text-[#A4B0C6]">Connection Status</span>
-                <span className="font-mono font-semibold text-[#FFEEA8] text-[10px]">
-                  {hasConnection ? 'MUTUAL PARTNER' : 'AVAILABLE'}
+              <div className="flex items-center justify-between py-2.5 last:pb-0">
+                <span className="text-[#5B687D]">Connection</span>
+                <span className={hasConnection ? 'tag-verified' : 'tag-neutral'}>
+                  {hasConnection ? 'Mutual partner' : 'Available'}
                 </span>
               </div>
             </div>
           </div>
-        </div>
+        </aside>
       </div>
 
-      {/* Interactive Rating Modal */}
+      {/* Rating Modal */}
       {showRatingModal && (
-        <div className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
-          <div className="z-[300] ui-card rounded-2xl p-6 sm:p-7 w-full max-w-md bg-[#283144] border border-[rgba(255,255,255,0.15)] shadow-2xl">
-            <div className="flex justify-between items-center mb-5 pb-3 border-b border-[rgba(255,255,255,0.1)]">
-              <div>
-                <span className="tag-chip text-[9px] mb-1 inline-block">FEEDBACK</span>
-                <h2 className="heading-h2 text-base text-[#F7F8FC]">Rate Swap Experience</h2>
-              </div>
-              <button onClick={() => setShowRatingModal(false)} className="p-1 rounded-xl hover:bg-[#202738] text-[#A4B0C6] hover:text-[#F7F8FC]">
+        <div
+          className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-[#0C111B]/60 backdrop-blur-xs"
+          onClick={() => setShowRatingModal(false)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="rating-modal-title"
+            onClick={(e) => e.stopPropagation()}
+            className="z-[300] ui-card p-6 w-full max-w-md shadow-2xl"
+          >
+            <div className="flex justify-between items-center mb-5 pb-3 border-b border-[#E2E8F0]">
+              <h2 id="rating-modal-title" className="heading-h2 text-base text-[#111827]">
+                Rate swap experience
+              </h2>
+              <button
+                type="button"
+                onClick={() => setShowRatingModal(false)}
+                className="p-2 rounded-lg hover:bg-[#EEF1F6] text-[#475569] hover:text-[#111827] cursor-pointer"
+                aria-label="Close"
+              >
                 <X size={18} />
               </button>
             </div>
 
             <form onSubmit={handleRateSubmit} className="space-y-4">
               <div>
-                <label className="input-label block mb-2 text-center">
-                  Select Rating
-                </label>
+                <span className="input-label block mb-2 text-center">Select rating</span>
                 <div className="flex justify-center gap-2 mb-2">
                   {[1, 2, 3, 4, 5].map((star) => (
                     <button
@@ -429,11 +444,12 @@ const UserProfile = () => {
                       onMouseEnter={() => setHoverRating(star)}
                       onMouseLeave={() => setHoverRating(0)}
                       onClick={() => setRating(star)}
-                      className="p-1 text-[#FFA502] hover:scale-110 active:scale-95 transition-transform cursor-pointer"
+                      aria-label={`Rate ${star} out of 5`}
+                      className="p-1.5 text-[#D97706] hover:scale-110 transition-transform cursor-pointer rounded-lg"
                     >
                       <Star
                         size={26}
-                        fill={(hoverRating || rating) >= star ? "currentColor" : "none"}
+                        fill={(hoverRating || rating) >= star ? 'currentColor' : 'none'}
                       />
                     </button>
                   ))}
@@ -441,15 +457,14 @@ const UserProfile = () => {
               </div>
 
               <div className="input-group">
-                <label className="input-label">
-                  Feedback & Notes
-                </label>
+                <label htmlFor="review-notes" className="input-label">Feedback & notes</label>
                 <textarea
+                  id="review-notes"
                   value={review}
                   onChange={(e) => setReview(e.target.value)}
                   required
-                  placeholder="Describe your session outcomes, mentoring clarity, and reciprocation..."
-                  className="input-field min-h-[90px] resize-none rounded-xl"
+                  placeholder="Share your session outcomes, mentoring clarity, and follow-through..."
+                  className="input-field min-h-[90px] resize-none"
                 />
               </div>
 
@@ -457,15 +472,15 @@ const UserProfile = () => {
                 <button
                   type="button"
                   onClick={() => setShowRatingModal(false)}
-                  className="flex-1 btn btn-secondary py-2 justify-center text-xs rounded-xl"
+                  className="flex-1 btn btn-secondary"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 btn btn-primary py-2 justify-center text-xs font-semibold rounded-xl"
+                  className="flex-1 btn btn-primary"
                 >
-                  Submit Review
+                  Submit review
                 </button>
               </div>
             </form>
