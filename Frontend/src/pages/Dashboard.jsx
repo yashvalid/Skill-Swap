@@ -29,6 +29,7 @@ import {
   formatSessionDate,
   getSessionCountdown
 } from '../utils/calendar';
+import UserAvatar from '../components/UserAvatar';
 
 const TIME_SLOTS = [
   { time: '10:00', label: '10:00 AM' },
@@ -287,9 +288,7 @@ const Dashboard = () => {
                     className="ui-card p-5 border-[#FDE68A] bg-[#FFFBEB]/40 flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between"
                   >
                     <div className="flex items-start gap-3.5 flex-1 min-w-0">
-                      <div className="w-10 h-10 rounded-full bg-[#1D4ED8] text-white font-semibold flex items-center justify-center shrink-0 mt-0.5">
-                        {swap.fromUser?.fullname?.firstname?.[0] || 'U'}
-                      </div>
+                      <UserAvatar user={swap.fromUser} className="w-10 h-10 rounded-full border border-[#E2E8F0] mt-0.5" />
                       <div className="flex-1 min-w-0">
                         <h3 className="font-semibold text-base text-[#111827]">
                           {swap.fromUser?.fullname?.firstname} {swap.fromUser?.fullname?.lastname}
@@ -376,9 +375,7 @@ const Dashboard = () => {
                     <div>
                       {/* Partner Head */}
                       <div className="flex items-center gap-3 mb-4">
-                        <div className="w-10 h-10 rounded-full bg-[#1D4ED8] text-white font-semibold text-sm flex items-center justify-center shrink-0">
-                          {partner?.fullname?.firstname?.[0] || 'P'}
-                        </div>
+                        <UserAvatar user={partner} className="w-10 h-10 rounded-full border border-[#E2E8F0]" />
                         <div className="flex-1 min-w-0">
                           <h3 className="font-semibold text-sm text-[#111827] truncate">
                             {partner?.fullname?.firstname} {partner?.fullname?.lastname}
@@ -544,9 +541,7 @@ const Dashboard = () => {
             {nextUpcomingSession ? (
               <div className="space-y-3.5">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-full bg-[#1D4ED8] text-white font-semibold flex items-center justify-center shrink-0">
-                    {nextUpcomingSession.otherUser?.fullname?.firstname?.[0] || 'P'}
-                  </div>
+                  <UserAvatar user={nextUpcomingSession.otherUser} className="w-10 h-10 rounded-full border border-[#E2E8F0]" />
                   <div className="min-w-0">
                     <p className="font-semibold text-sm text-[#111827] truncate">
                       {nextUpcomingSession.otherUser?.fullname?.firstname} {nextUpcomingSession.otherUser?.fullname?.lastname}

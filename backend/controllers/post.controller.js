@@ -6,7 +6,7 @@ const { cloudinary } = require('../config/cloudinary');
 const { validationResult } = require('express-validator');
 const { invalidateCache } = require('../middlewares/cache');
 
-const SAFE_AUTHOR_FIELDS = 'fullname role isVerified totalRatings credits';
+const SAFE_AUTHOR_FIELDS = 'fullname role isVerified totalRatings credits avatar profilePicture';
 
 module.exports.createPost = async (req, res) => {
   const errors = validationResult(req);

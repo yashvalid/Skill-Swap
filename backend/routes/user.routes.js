@@ -4,6 +4,7 @@ const User = require('../model/user.model');
 const { body } = require('express-validator');
 const userController = require('../controllers/user.controllers');
 const authMiddleware = require('../middlewares/authentication');
+const upload = require('../middlewares/upload.middleware');
 const { createRateLimiter } = require('../middlewares/rateLimit');
 
 const loginRateLimit = createRateLimiter({
@@ -73,6 +74,17 @@ router.put('/update-profile',
     body('location').optional().isString().isLength({ min: 2, max: 120 }).withMessage('Location must be at least 2 characters'),
     body('role').optional().isString().isLength({ min: 2, max: 100 }).withMessage('Role must be at least 2 characters'),
     userController.updateProfile
+);
+
+router.post('/profile-picture',
+    authMiddleware.authUser,
+    upload.avatarUpload.single('avatar'),
+    userController.uploadProfilePicture
+);
+
+router.delete('/profile-picture',
+    authMiddleware.authUser,
+    userController.deleteProfilePicture
 );
 
 router.delete('/account',

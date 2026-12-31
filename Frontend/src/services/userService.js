@@ -8,6 +8,11 @@ export const userService = {
   getAllUsers: () => api.get('/users/all-users'),
   getUserById: (id) => api.get(`/users/${id}`),
   updateProfile: (data) => api.put('/users/update-profile', data),
+  uploadProfilePicture: (formData) =>
+    api.post('/users/profile-picture', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    }),
+  deleteProfilePicture: () => api.delete('/users/profile-picture'),
   deleteAccount: () => api.delete('/users/account'),
   rateUser: (id, ratingData) => api.post(`/users/rate/${id}`, ratingData),
 };

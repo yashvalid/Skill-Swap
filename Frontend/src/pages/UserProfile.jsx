@@ -18,6 +18,7 @@ import toast from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
 import { useVideoCall } from '../context/VideoCallContext';
 import { isUserVerified, getVerificationLabel } from '../utils/userVerification';
+import UserAvatar from '../components/UserAvatar';
 
 const UserProfile = () => {
   const { id } = useParams();
@@ -163,13 +164,10 @@ const UserProfile = () => {
         <div className="flex flex-col md:flex-row gap-6 items-start md:items-center justify-between">
           <div className="flex flex-col sm:flex-row items-start sm:items-center gap-5">
             <div className="relative shrink-0">
-              <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden border border-[#E2E8F0] bg-[#EEF1F6]">
-                <img
-                  src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${profileUser.fullname?.firstname || 'User'}`}
-                  alt={profileUser.fullname?.firstname}
-                  className="w-full h-full object-cover"
-                />
-              </div>
+              <UserAvatar
+                user={profileUser}
+                className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl border border-[#E2E8F0]"
+              />
               {isUserVerified(profileUser) && (
                 <div className="absolute -bottom-1 -right-1 w-6 h-6 bg-[#047857] text-white rounded-full flex items-center justify-center ring-2 ring-white">
                   <CheckCircle2 size={14} />
