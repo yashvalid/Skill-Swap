@@ -175,7 +175,6 @@ const Marketplace = () => {
 
   const handleOpenSwapModal = (targetUser) => {
     if (!currentUser) {
-      setSelectedUser(targetUser);
       setGuestModalOpen(true);
       return;
     }
@@ -600,7 +599,7 @@ const Marketplace = () => {
       {guestModalOpen && (
         <div
           className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-[#0C111B]/60 backdrop-blur-xs"
-          onClick={() => setGuestModalOpen(false)}
+          onClick={() => { setGuestModalOpen(false); setSelectedUser(null); }}
         >
           <div
             role="dialog"
@@ -624,7 +623,7 @@ const Marketplace = () => {
               </Link>
               <button
                 type="button"
-                onClick={() => setGuestModalOpen(false)}
+                onClick={() => { setGuestModalOpen(false); setSelectedUser(null); }}
                 className="btn btn-secondary w-full"
               >
                 Continue browsing

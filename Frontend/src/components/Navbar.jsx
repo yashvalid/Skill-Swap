@@ -83,7 +83,7 @@ const Navbar = () => {
                 key={link.name}
                 to={link.path}
                 aria-current={active ? 'page' : undefined}
-                className={`flex items-center gap-2 px-3 py-2 rounded-lg text-sm transition-colors ${
+                className={`flex items-center gap-2 px-3 py-2 rounded-lg text-sm whitespace-nowrap transition-colors ${
                   active
                     ? 'font-semibold text-[#111827] bg-[#EEF1F6]'
                     : 'font-medium text-[#475569] hover:text-[#111827] hover:bg-[#F6F7F9]'
