@@ -5,23 +5,15 @@ import {
   MessageSquare,
   ArrowRight,
   Calendar,
-  Zap,
-  TrendingUp,
   XCircle,
   UserCheck,
   Sparkles,
   X,
   Copy,
   Check,
-  Award,
-  Layers,
-  ArrowLeftRight,
-  Shield,
-  BookOpen,
   Video,
   Download,
   ExternalLink,
-  Globe,
   CalendarCheck
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
@@ -31,11 +23,11 @@ import { swapService } from '../services/swapService';
 import { aiService } from '../services/aiService';
 import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { 
-  generateGoogleCalendarUrl, 
-  downloadIcsFile, 
-  formatSessionDate, 
-  getSessionCountdown 
+import {
+  generateGoogleCalendarUrl,
+  downloadIcsFile,
+  formatSessionDate,
+  getSessionCountdown
 } from '../utils/calendar';
 
 const TIME_SLOTS = [
@@ -58,14 +50,12 @@ const Dashboard = () => {
   const [acceptedSwaps, setAcceptedSwaps] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  // AI Curriculum Modal State
   const [curriculumModalOpen, setCurriculumModalOpen] = useState(false);
   const [activeCurriculumSwap, setActiveCurriculumSwap] = useState(null);
   const [curriculumData, setCurriculumData] = useState(null);
   const [curriculumLoading, setCurriculumLoading] = useState(false);
   const [copied, setCopied] = useState(false);
 
-  // Reschedule Modal State
   const [rescheduleModalOpen, setRescheduleModalOpen] = useState(false);
   const [rescheduleTarget, setRescheduleTarget] = useState(null);
   const [rescheduleDate, setRescheduleDate] = useState('');
@@ -81,6 +71,18 @@ const Dashboard = () => {
       }
     }
   }, [user, swapEvent]);
+
+  useEffect(() => {
+    if (!curriculumModalOpen && !rescheduleModalOpen) return undefined;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setCurriculumModalOpen(false);
+        setRescheduleModalOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [curriculumModalOpen, rescheduleModalOpen]);
 
   const fetchSwaps = async () => {
     try {
@@ -100,7 +102,7 @@ const Dashboard = () => {
   const handleAccept = async (id) => {
     try {
       await swapService.acceptSwap(id);
-      toast.success('Swap request accepted! Added to active swaps.');
+      toast.success('Swap request accepted');
       fetchSwaps();
     } catch {
       toast.error('Failed to accept swap');
@@ -120,10 +122,10 @@ const Dashboard = () => {
   const handleCompleteSwap = async (id) => {
     try {
       await swapService.completeSwap(id);
-      toast.success('Milestone certified! Reputation credit updated.');
+      toast.success('Milestone completed (+1 credit)');
       await Promise.all([fetchSwaps(), refreshProfile()]);
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Failed to certify swap');
+      toast.error(err.response?.data?.message || 'Failed to complete milestone');
     }
   };
 
@@ -167,7 +169,6 @@ const Dashboard = () => {
     setTimeout(() => setCopied(false), 2000);
   };
 
-  // Reschedule handlers
   const handleOpenReschedule = (swap) => {
     setRescheduleTarget(swap);
     const existingDate = swap.scheduledTime ? new Date(swap.scheduledTime).toISOString().split('T')[0] : '';
@@ -188,7 +189,7 @@ const Dashboard = () => {
         scheduledTime,
         durationMinutes: rescheduleDuration
       });
-      toast.success('Session rescheduled successfully!');
+      toast.success('Session rescheduled');
       setRescheduleModalOpen(false);
       fetchSwaps();
     } catch (err) {
@@ -198,7 +199,6 @@ const Dashboard = () => {
     }
   };
 
-  // Find next upcoming scheduled session
   const upcomingSessions = acceptedSwaps
     .filter(s => s.scheduledTime)
     .sort((a, b) => new Date(a.scheduledTime) - new Date(b.scheduledTime));
@@ -211,127 +211,104 @@ const Dashboard = () => {
   const nextCountdown = nextUpcomingSession ? getSessionCountdown(nextUpcomingSession.scheduledTime, nextUpcomingSession.durationMinutes) : null;
 
   return (
-    <div className="max-w-[1280px] mx-auto px-4 sm:px-6 py-6 sm:py-10">
-      
+    <div className="max-w-[1280px] mx-auto px-4 sm:px-6 py-8 sm:py-10">
       {/* Header */}
-      <header className="mb-8 flex flex-col sm:flex-row sm:items-end justify-between pb-6 border-b border-[rgba(255,255,255,0.12)] gap-4">
+      <header className="mb-8 flex flex-col sm:flex-row sm:items-end justify-between pb-6 border-b border-[#E2E8F0] gap-4">
         <div>
-          <div className="flex items-center gap-2 mb-1">
-            <span className="font-mono text-xs uppercase text-[#FFEEA8] font-semibold tracking-wider">
-              Workspace
-            </span>
-            <span className="tag-chip text-[9px] py-0 px-1.5 font-mono bg-[#2B3F74] text-[#FFEEA8]">
-              RECIPROCAL EXCHANGE
-            </span>
-          </div>
-          <h1 className="heading-h1 text-[#F7F8FC] mt-0.5">
+          <h1 className="heading-h1 text-[#111827]">
             Dashboard
           </h1>
-          <p className="body-md text-sm text-[#A4B0C6] mt-1">
-            Track ongoing swaps, schedule upcoming 1:1 sessions, and manage peer milestones.
+          <p className="text-sm text-[#475569] mt-1.5">
+            Track ongoing swaps, schedule 1-on-1 sessions, and manage peer milestones.
           </p>
         </div>
 
-        <button 
+        <button
+          type="button"
           onClick={() => navigate('/marketplace')}
-          className="btn btn-primary text-xs py-2 px-4 flex items-center gap-1.5 self-start sm:self-auto rounded-xl"
+          className="btn btn-primary self-start sm:self-auto"
         >
-          <span>Find New Partner</span>
-          <ArrowRight size={14} />
+          <span>Find a partner</span>
+          <ArrowRight size={15} />
         </button>
       </header>
 
       {/* Main Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        
-        {/* Left Column (2/3): Stats, Incoming, Active Swaps */}
+        {/* Left Column (2/3) */}
         <div className="lg:col-span-2 space-y-8">
-          
-          {/* Top Metrics Cards */}
+          {/* Metrics Strip */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            {[
-              {
-                code: "PENDING",
-                label: "Incoming Requests",
-                value: pendingSwaps.length,
-                badge: pendingSwaps.length > 0 ? "ACTION REQ" : "UP TO DATE",
-                isAction: pendingSwaps.length > 0
-              },
-              {
-                code: "ACTIVE",
-                label: "Active Swaps",
-                value: acceptedSwaps.filter(s => s.status !== 'completed').length,
-                badge: "ONGOING",
-                isAction: false
-              },
-              {
-                code: "CREDITS",
-                label: "Swap Credits",
-                value: user?.credits !== undefined ? user.credits : 3,
-                badge: "+1 PER SWAP",
-                isAction: false
-              }
-            ].map((stat, i) => (
-              <div
-                key={i}
-                className="ui-card p-5 bg-[#283144] border border-[rgba(255,255,255,0.12)] rounded-2xl"
-              >
-                <div className="flex justify-between items-center mb-3">
-                  <span className="font-mono text-[10px] text-[#A4B0C6]">{stat.code}</span>
-                  <span className={`font-mono text-[9px] font-semibold px-2 py-0.5 rounded-xl border ${
-                    stat.isAction 
-                      ? 'bg-[rgba(215,46,43,0.15)] text-[#D72E2B] border-[rgba(215,46,43,0.4)]' 
-                      : 'bg-[#202738] text-[#A4B0C6] border-[rgba(255,255,255,0.1)]'
-                  }`}>
-                    {stat.badge}
-                  </span>
-                </div>
-                <p className="font-mono text-xs uppercase text-[#A4B0C6] mb-1">{stat.label}</p>
-                <p className="text-3xl font-bold text-[#F7F8FC]">
-                  {stat.value}
-                </p>
+            <div className="ui-card p-5">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-xs font-medium text-[#5B687D]">Incoming requests</span>
+                {pendingSwaps.length > 0 && (
+                  <span className="tag-warning">Action needed</span>
+                )}
               </div>
-            ))}
+              <p className="text-3xl font-bold text-[#111827] tabular-nums">
+                {pendingSwaps.length}
+              </p>
+            </div>
+
+            <div className="ui-card p-5">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-xs font-medium text-[#5B687D]">Active swaps</span>
+              </div>
+              <p className="text-3xl font-bold text-[#1D4ED8] tabular-nums">
+                {acceptedSwaps.filter(s => s.status !== 'completed').length}
+              </p>
+            </div>
+
+            <div className="ui-card p-5">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-xs font-medium text-[#5B687D]">Swap credits</span>
+                <span className="text-xs text-[#5B687D]">+1 per swap</span>
+              </div>
+              <p className="text-3xl font-bold text-[#0F766E] tabular-nums">
+                {user?.credits !== undefined ? user.credits : 3}
+              </p>
+            </div>
           </div>
 
           {/* Incoming Swap Requests */}
           {pendingSwaps.length > 0 && (
             <section className="space-y-3">
-              <div className="flex items-center gap-2">
-                <span className="font-mono text-xs font-semibold text-[#FFA502]">Action Required •</span>
-                <h2 className="heading-h2 text-base text-[#F7F8FC]">Incoming Requests ({pendingSwaps.length})</h2>
+              <div className="flex items-center justify-between">
+                <h2 className="heading-h2 text-[#111827]">
+                  Incoming requests ({pendingSwaps.length})
+                </h2>
               </div>
 
               <div className="space-y-3">
                 {pendingSwaps.map((swap) => (
                   <div
                     key={swap._id}
-                    className="ui-card p-5 bg-[#283144] border-2 border-[rgba(255,165,2,0.5)] flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between rounded-2xl"
+                    className="ui-card p-5 border-[#FDE68A] bg-[#FFFBEB]/40 flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between"
                   >
                     <div className="flex items-start gap-3.5 flex-1 min-w-0">
-                      <div className="w-10 h-10 rounded-full bg-[#2B3F74] text-white font-mono font-bold flex items-center justify-center shrink-0 mt-0.5">
+                      <div className="w-10 h-10 rounded-full bg-[#1D4ED8] text-white font-semibold flex items-center justify-center shrink-0 mt-0.5">
                         {swap.fromUser?.fullname?.firstname?.[0] || 'U'}
                       </div>
                       <div className="flex-1 min-w-0">
-                        <h4 className="font-bold text-base text-[#F7F8FC]">
+                        <h3 className="font-semibold text-base text-[#111827]">
                           {swap.fromUser?.fullname?.firstname} {swap.fromUser?.fullname?.lastname}
-                        </h4>
-                        <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs font-mono mt-0.5">
-                          <span className="text-[#FFEEA8]">Offers: {swap.offersSkill}</span>
-                          <span className="text-[#A4B0C6]">Requests: {swap.requestsSkill}</span>
+                        </h3>
+                        <div className="flex flex-wrap gap-2 mt-1.5">
+                          <span className="tag-teach">Offers: {swap.offersSkill}</span>
+                          <span className="tag-learn">Requests: {swap.requestsSkill}</span>
                         </div>
 
-                        {/* Proposed Session Slot */}
                         {swap.scheduledTime && (
-                          <div className="mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#202738] border border-[rgba(255,238,168,0.25)] text-[11px] font-mono text-[#FFEEA8]">
-                            <Calendar size={12} className="text-[#FFEEA8]" />
-                            <span>Proposed Slot: {formatSessionDate(swap.scheduledTime)} ({swap.durationMinutes || 30}m)</span>
+                          <div className="mt-2.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-[#E2E8F0] text-xs text-[#475569] tabular-nums">
+                            <Calendar size={13} className="text-[#1D4ED8]" />
+                            <span>Proposed: {formatSessionDate(swap.scheduledTime)} ({swap.durationMinutes || 30}m)</span>
                           </div>
                         )}
 
                         {swap.proposalNotes && (
-                          <p className="text-xs text-[#A4B0C6] italic mt-2 line-clamp-2">
-                            "{swap.proposalNotes}"
+                          <p className="text-xs text-[#475569] mt-2 line-clamp-2">
+                            &ldquo;{swap.proposalNotes}&rdquo;
                           </p>
                         )}
                       </div>
@@ -339,17 +316,19 @@ const Dashboard = () => {
 
                     <div className="flex items-center gap-2 w-full sm:w-auto justify-end shrink-0">
                       <button
+                        type="button"
                         onClick={() => handleAccept(swap._id)}
-                        className="btn btn-primary text-xs py-1.5 px-3.5 flex items-center gap-1.5 rounded-xl"
+                        className="btn btn-primary min-h-[36px] text-xs py-1.5 px-3.5"
                       >
-                        <UserCheck size={13} />
+                        <UserCheck size={14} />
                         <span>Accept</span>
                       </button>
                       <button
+                        type="button"
                         onClick={() => handleReject(swap._id)}
-                        className="btn btn-secondary text-xs py-1.5 px-3 text-[#D72E2B] border-[rgba(215,46,43,0.35)] hover:bg-[rgba(215,46,43,0.1)] rounded-xl"
+                        className="btn btn-danger-outline min-h-[36px] text-xs py-1.5 px-3"
                       >
-                        <XCircle size={13} />
+                        <XCircle size={14} />
                         <span>Decline</span>
                       </button>
                     </div>
@@ -361,14 +340,12 @@ const Dashboard = () => {
 
           {/* Active Skill Swaps */}
           <section className="space-y-4">
-            <div className="flex justify-between items-center pb-2 border-b border-[rgba(255,255,255,0.12)]">
-              <div>
-                <span className="font-mono text-xs text-[#FFEEA8] uppercase font-semibold">Swaps</span>
-                <h2 className="heading-h2 text-base text-[#F7F8FC]">Active Skill Swaps</h2>
-              </div>
+            <div className="flex justify-between items-center pb-2 border-b border-[#E2E8F0]">
+              <h2 className="heading-h2 text-[#111827]">Active skill swaps</h2>
               <button
+                type="button"
                 onClick={() => navigate('/marketplace')}
-                className="font-mono text-xs text-[#FFEEA8] hover:underline flex items-center gap-1"
+                className="text-xs font-semibold text-[#1D4ED8] hover:underline flex items-center gap-1 cursor-pointer"
               >
                 <span>Browse more</span>
                 <ArrowRight size={13} />
@@ -392,57 +369,54 @@ const Dashboard = () => {
                 }) : '#';
 
                 return (
-                  <div
+                  <article
                     key={key}
-                    className="ui-card p-5 bg-[#283144] border border-[rgba(255,255,255,0.12)] flex flex-col justify-between hover:border-[#2B3F74] rounded-2xl transition-all shadow-md"
+                    className="ui-card-interactive p-5 flex flex-col justify-between"
                   >
                     <div>
                       {/* Partner Head */}
                       <div className="flex items-center gap-3 mb-4">
-                        <div className="w-10 h-10 rounded-full bg-[#2B3F74] text-white font-mono font-bold text-xs flex items-center justify-center shrink-0 border border-[rgba(255,255,255,0.15)]">
+                        <div className="w-10 h-10 rounded-full bg-[#1D4ED8] text-white font-semibold text-sm flex items-center justify-center shrink-0">
                           {partner?.fullname?.firstname?.[0] || 'P'}
                         </div>
                         <div className="flex-1 min-w-0">
-                          <p className="font-bold text-sm text-[#F7F8FC] truncate">
+                          <h3 className="font-semibold text-sm text-[#111827] truncate">
                             {partner?.fullname?.firstname} {partner?.fullname?.lastname}
-                          </p>
-                          <span className="font-mono text-[10px] text-[#A4B0C6]">
-                            {isCompleted ? 'MILESTONE COMPLETED' : 'ACTIVE RECIPROCAL TRACK'}
+                          </h3>
+                          <span className="text-xs text-[#5B687D]">
+                            {isCompleted ? 'Milestone completed' : 'Active exchange'}
                           </span>
                         </div>
                         <button
+                          type="button"
                           onClick={() => navigate('/messages', { state: { partnerId: partner?._id } })}
-                          className="p-2 rounded-xl hover:bg-[#202738] text-[#A4B0C6] hover:text-[#F7F8FC] transition-colors"
-                          title="Message partner"
+                          className="w-9 h-9 rounded-lg hover:bg-[#EEF1F6] text-[#475569] hover:text-[#1D4ED8] flex items-center justify-center transition-colors cursor-pointer"
+                          aria-label={`Message ${partner?.fullname?.firstname || 'partner'}`}
                         >
-                          <MessageSquare size={15} />
+                          <MessageSquare size={16} />
                         </button>
                       </div>
 
-                      {/* Learning / Teaching Pills */}
-                      <div className="space-y-2 mb-4 text-xs font-mono">
-                        <div className="p-2.5 rounded-xl bg-[#202738] border border-[rgba(255,255,255,0.08)]">
-                          <span className="text-[10px] uppercase text-[#FFEEA8] block font-semibold">You Learn</span>
-                          <p className="text-[#F7F8FC] font-medium mt-0.5">{swap.skillOffered}</p>
+                      {/* Bilateral Learning / Teaching Strips */}
+                      <div className="space-y-2 mb-4 text-xs">
+                        <div className="p-3 rounded-lg bg-[#EEFBF9]">
+                          <span className="font-semibold text-[#115E59] block">You learn</span>
+                          <p className="text-[#111827] font-medium mt-0.5 text-sm">{swap.skillOffered}</p>
                         </div>
-                        <div className="p-2.5 rounded-xl bg-[#171D2B] border border-[rgba(255,255,255,0.08)]">
-                          <span className="text-[10px] uppercase text-[#A4B0C6] block font-semibold">You Teach</span>
-                          <p className="text-[#F7F8FC] font-medium mt-0.5">{swap.requestedSkill}</p>
+                        <div className="p-3 rounded-lg bg-[#EFF4FF]">
+                          <span className="font-semibold text-[#1E40AF] block">You teach</span>
+                          <p className="text-[#111827] font-medium mt-0.5 text-sm">{swap.requestedSkill}</p>
                         </div>
                       </div>
 
-                      {/* Schedule Strip & Calendar Actions */}
-                      <div className="mb-4 p-3 rounded-xl bg-[#202738] border border-[rgba(255,255,255,0.08)]">
+                      {/* Schedule Row */}
+                      <div className="mb-4 p-3 rounded-lg bg-[#F6F7F9]">
                         <div className="flex items-center justify-between mb-1.5">
-                          <span className="text-[10px] font-mono text-[#A4B0C6] uppercase font-semibold flex items-center gap-1">
-                            <Clock size={11} className="text-[#FFEEA8]" /> Session Slot
+                          <span className="text-xs font-medium text-[#5B687D] flex items-center gap-1">
+                            <Clock size={12} /> Session slot
                           </span>
                           {countdown && (
-                            <span className={`text-[9px] font-mono font-bold px-1.5 py-0.5 rounded-md ${
-                              countdown.isLive
-                                ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 animate-pulse'
-                                : 'bg-[#171D2B] text-[#FFEEA8] border border-[rgba(255,238,168,0.2)]'
-                            }`}>
+                            <span className={`tabular-nums ${countdown.isLive ? 'tag-verified' : 'tag-neutral'}`}>
                               {countdown.label}
                             </span>
                           )}
@@ -450,7 +424,7 @@ const Dashboard = () => {
 
                         {hasSchedule ? (
                           <div>
-                            <p className="text-xs font-bold text-[#F7F8FC]">
+                            <p className="text-xs font-semibold text-[#111827] tabular-nums">
                               {formatSessionDate(swap.scheduledTime)} ({swap.durationMinutes || 30}m)
                             </p>
                             <div className="flex flex-wrap gap-1.5 mt-2.5">
@@ -458,12 +432,13 @@ const Dashboard = () => {
                                 href={googleCalUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="text-[10px] font-mono px-2 py-1 rounded-lg bg-[#171D2B] text-[#FFEEA8] hover:text-white border border-[rgba(255,238,168,0.2)] flex items-center gap-1"
+                                className="text-xs px-2.5 py-1 rounded-md bg-white text-[#1D4ED8] hover:bg-[#EFF4FF] border border-[#E2E8F0] flex items-center gap-1 font-medium"
                               >
-                                <ExternalLink size={10} />
+                                <ExternalLink size={11} />
                                 <span>Google Cal</span>
                               </a>
                               <button
+                                type="button"
                                 onClick={() => downloadIcsFile({
                                   title: `SkillSwap: ${swap.skillOffered} ⇄ ${swap.requestedSkill}`,
                                   description: swap.proposalNotes || '',
@@ -472,14 +447,15 @@ const Dashboard = () => {
                                   locationUrl: window.location.origin + '/messages',
                                   filename: `skillswap-${(partner?.fullname?.firstname || 'session').toLowerCase()}.ics`
                                 })}
-                                className="text-[10px] font-mono px-2 py-1 rounded-lg bg-[#171D2B] text-[#A4B0C6] hover:text-white border border-[rgba(255,255,255,0.1)] flex items-center gap-1"
+                                className="text-xs px-2.5 py-1 rounded-md bg-white text-[#475569] hover:text-[#111827] border border-[#E2E8F0] flex items-center gap-1 font-medium cursor-pointer"
                               >
-                                <Download size={10} />
+                                <Download size={11} />
                                 <span>.ics</span>
                               </button>
                               <button
+                                type="button"
                                 onClick={() => handleOpenReschedule(swap)}
-                                className="text-[10px] font-mono px-2 py-1 rounded-lg bg-[#171D2B] text-[#A4B0C6] hover:text-white border border-[rgba(255,255,255,0.1)]"
+                                className="text-xs px-2.5 py-1 rounded-md bg-white text-[#475569] hover:text-[#111827] border border-[#E2E8F0] font-medium cursor-pointer"
                               >
                                 Reschedule
                               </button>
@@ -487,13 +463,14 @@ const Dashboard = () => {
                           </div>
                         ) : (
                           <div className="flex items-center justify-between gap-2">
-                            <span className="text-xs text-[#71809B] italic font-mono">No slot scheduled</span>
+                            <span className="text-xs text-[#5B687D]">No slot scheduled</span>
                             <button
+                              type="button"
                               onClick={() => handleOpenReschedule(swap)}
-                              className="btn btn-primary text-[11px] py-1.5 px-3 rounded-lg flex items-center gap-1.5 text-[#FFEEA8] font-semibold"
+                              className="btn btn-primary min-h-[32px] text-xs py-1 px-3"
                             >
                               <Calendar size={12} />
-                              <span>Schedule Session</span>
+                              <span>Schedule</span>
                             </button>
                           </div>
                         )}
@@ -501,45 +478,47 @@ const Dashboard = () => {
                     </div>
 
                     {/* Actions */}
-                    <div className="space-y-2 pt-2 border-t border-[rgba(255,255,255,0.1)]">
+                    <div className="space-y-2 pt-3 border-t border-[#E2E8F0]">
                       <button
+                        type="button"
                         onClick={() => handleOpenCurriculum(swap)}
-                        className="w-full btn btn-secondary text-xs py-2 px-3 font-mono flex items-center justify-center gap-1.5 rounded-xl"
+                        className="w-full btn btn-secondary text-xs py-2"
                       >
-                        <Sparkles size={13} className="text-[#FFEEA8]" />
-                        <span>AI 4-Week Study Syllabus</span>
+                        <Sparkles size={14} className="text-[#1D4ED8]" />
+                        <span>AI 4-week study syllabus</span>
                       </button>
 
                       {!isCompleted ? (
                         <button
+                          type="button"
                           onClick={() => handleCompleteSwap(swap.swapId)}
-                          className="w-full py-1.5 px-3 rounded-xl text-xs font-mono text-[#A4B0C6] hover:text-[#FFEEA8] hover:bg-[#202738] transition-colors border border-dashed border-[rgba(255,255,255,0.15)] flex items-center justify-center gap-1.5"
+                          className="w-full btn btn-ghost text-xs py-2 text-[#047857] hover:bg-[#ECFDF5]"
                         >
-                          <CheckCircle2 size={13} className="text-[#FFEEA8]" />
-                          <span>Mark Milestone Done (+1 Credit)</span>
+                          <CheckCircle2 size={14} />
+                          <span>Mark milestone done (+1 credit)</span>
                         </button>
                       ) : (
-                        <div className="py-1 text-center text-xs font-mono text-[#FFEEA8] bg-[#202738] rounded-xl border border-[rgba(255,238,168,0.3)]">
-                          Milestone Complete • +1 Credit Earned
+                        <div className="py-2 text-center text-xs font-medium text-[#047857] bg-[#ECFDF5] rounded-lg border border-[#A7F3D0]">
+                          Milestone complete · +1 credit earned
                         </div>
                       )}
                     </div>
-                  </div>
+                  </article>
                 );
               })}
 
               {loading ? (
                 <>
-                  <div className="h-56 skeleton-shimmer rounded-2xl" />
-                  <div className="h-56 skeleton-shimmer rounded-2xl" />
+                  <div className="h-56 skeleton-shimmer rounded-xl" />
+                  <div className="h-56 skeleton-shimmer rounded-xl" />
                 </>
               ) : acceptedSwaps.length === 0 ? (
-                <div className="md:col-span-2 p-8 text-center ui-card bg-[#202738] border-dashed border-[rgba(255,255,255,0.15)] rounded-2xl">
-                  <p className="font-mono text-xs text-[#A4B0C6] mb-3">
-                    No active swaps yet
+                <div className="md:col-span-2 p-8 text-center ui-card">
+                  <p className="text-sm text-[#475569] mb-4">
+                    You do not have any active swaps yet.
                   </p>
-                  <button onClick={() => navigate('/marketplace')} className="btn btn-primary text-xs py-2 px-4 rounded-xl">
-                    Find a Partner
+                  <button type="button" onClick={() => navigate('/marketplace')} className="btn btn-primary">
+                    Find a partner
                   </button>
                 </div>
               ) : null}
@@ -547,58 +526,54 @@ const Dashboard = () => {
           </section>
         </div>
 
-        {/* Sidebar: Next Session & Honor Code */}
-        <div className="space-y-6">
-          
-          {/* Next 1:1 Session Widget */}
-          <div className="ui-card p-6 bg-[#202738] border border-[rgba(255,238,168,0.3)] rounded-2xl space-y-4 shadow-lg">
+        {/* Sidebar */}
+        <aside className="space-y-6">
+          {/* Upcoming Session */}
+          <div className="ui-card p-6 space-y-4">
             <div className="flex items-center justify-between">
-              <span className="font-mono text-[10px] text-[#A4B0C6] uppercase font-semibold">
-                Upcoming Session
-              </span>
+              <h2 className="heading-h2 text-base text-[#111827]">
+                Upcoming session
+              </h2>
               {nextCountdown && (
-                <span className={`text-[9px] font-mono font-bold px-2 py-0.5 rounded-full ${
-                  nextCountdown.isLive
-                    ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 animate-pulse'
-                    : 'bg-[#2B3F74] text-[#FFEEA8] border border-[rgba(255,238,168,0.3)]'
-                }`}>
+                <span className={`tabular-nums ${nextCountdown.isLive ? 'tag-verified' : 'tag-teach'}`}>
                   {nextCountdown.label}
                 </span>
               )}
             </div>
 
             {nextUpcomingSession ? (
-              <div className="space-y-3">
+              <div className="space-y-3.5">
                 <div className="flex items-center gap-3">
-                  <div className="w-11 h-11 rounded-full bg-[#2B3F74] text-white font-mono font-bold flex items-center justify-center shrink-0 border border-[rgba(255,255,255,0.15)]">
+                  <div className="w-10 h-10 rounded-full bg-[#1D4ED8] text-white font-semibold flex items-center justify-center shrink-0">
                     {nextUpcomingSession.otherUser?.fullname?.firstname?.[0] || 'P'}
                   </div>
                   <div className="min-w-0">
-                    <p className="font-bold text-sm text-[#F7F8FC] truncate">
+                    <p className="font-semibold text-sm text-[#111827] truncate">
                       {nextUpcomingSession.otherUser?.fullname?.firstname} {nextUpcomingSession.otherUser?.fullname?.lastname}
                     </p>
-                    <p className="text-xs text-[#A4B0C6] truncate">
+                    <p className="text-xs text-[#5B687D] truncate">
                       {nextUpcomingSession.otherUser?.role || 'Skill Mentor'}
                     </p>
                   </div>
                 </div>
 
-                <div className="p-3 rounded-xl bg-[#171D2B] border border-[rgba(255,255,255,0.08)]">
-                  <div className="flex items-center gap-1.5 text-xs font-mono text-[#FFEEA8] mb-0.5">
-                    <Calendar size={13} />
-                    <span className="font-bold">{formatSessionDate(nextUpcomingSession.scheduledTime)}</span>
+                <div className="p-3 rounded-lg bg-[#F6F7F9]">
+                  <div className="flex items-center gap-1.5 text-xs font-semibold text-[#111827] tabular-nums mb-0.5">
+                    <Calendar size={13} className="text-[#1D4ED8]" />
+                    <span>{formatSessionDate(nextUpcomingSession.scheduledTime)}</span>
                   </div>
-                  <p className="text-[11px] text-[#A4B0C6]">
+                  <p className="text-xs text-[#5B687D] tabular-nums">
                     Duration: {nextUpcomingSession.durationMinutes || 30} minutes
                   </p>
                 </div>
 
                 <button
+                  type="button"
                   onClick={() => startCall(nextUpcomingSession.otherUser)}
-                  className="w-full btn btn-cta text-xs py-2.5 font-semibold flex items-center justify-center gap-2 rounded-xl"
+                  className="w-full btn btn-primary"
                 >
-                  <Video size={15} />
-                  <span>Join Video Call Room</span>
+                  <Video size={16} />
+                  <span>Join video call</span>
                 </button>
 
                 <div className="flex gap-2">
@@ -612,118 +587,129 @@ const Dashboard = () => {
                     })}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex-1 btn btn-secondary text-[11px] py-1.5 flex items-center justify-center gap-1 rounded-lg"
+                    className="flex-1 btn btn-secondary text-xs py-1.5"
                   >
-                    <ExternalLink size={12} className="text-[#FFEEA8]" />
+                    <ExternalLink size={12} className="text-[#1D4ED8]" />
                     <span>Google Cal</span>
                   </a>
                   <button
+                    type="button"
                     onClick={() => downloadIcsFile({
                       title: `SkillSwap with ${nextUpcomingSession.otherUser?.fullname?.firstname || 'Partner'}`,
                       description: nextUpcomingSession.proposalNotes || '',
                       startTime: nextUpcomingSession.scheduledTime,
                       durationMinutes: nextUpcomingSession.durationMinutes || 30,
                       locationUrl: window.location.origin + '/messages',
-                      filename: `skillswap-session.ics`
+                      filename: 'skillswap-session.ics'
                     })}
-                    className="flex-1 btn btn-secondary text-[11px] py-1.5 flex items-center justify-center gap-1 rounded-lg"
+                    className="flex-1 btn btn-secondary text-xs py-1.5"
                   >
-                    <Download size={12} className="text-[#FFEEA8]" />
+                    <Download size={12} className="text-[#1D4ED8]" />
                     <span>Save .ics</span>
                   </button>
                 </div>
               </div>
             ) : (
               <div className="text-center py-4 space-y-3">
-                <CalendarCheck size={28} className="mx-auto text-[#FFEEA8]" />
-                <p className="text-xs text-[#A4B0C6]">No upcoming session scheduled yet</p>
+                <CalendarCheck size={28} className="mx-auto text-[#1D4ED8]" />
+                <p className="text-xs text-[#475569]">No upcoming session scheduled yet.</p>
                 {acceptedSwaps.length > 0 ? (
                   <button
+                    type="button"
                     onClick={() => handleOpenReschedule(acceptedSwaps[0])}
-                    className="w-full btn btn-cta text-xs py-2.5 rounded-xl flex items-center justify-center gap-1.5 font-semibold"
+                    className="w-full btn btn-primary text-xs"
                   >
                     <Calendar size={14} />
-                    <span>Schedule Next 1:1 Session</span>
+                    <span>Schedule next session</span>
                   </button>
                 ) : (
                   <button
+                    type="button"
                     onClick={() => navigate('/marketplace')}
-                    className="w-full btn btn-primary text-xs py-2.5 rounded-xl flex items-center justify-center gap-1.5"
+                    className="w-full btn btn-primary text-xs"
                   >
+                    <span>Find a swap partner</span>
                     <ArrowRight size={14} />
-                    <span>Find a Swap Partner</span>
                   </button>
                 )}
               </div>
             )}
           </div>
 
-          {/* Honor Code & Guidelines */}
-          <div className="ui-card p-6 bg-[#283144] border border-[rgba(255,255,255,0.12)] space-y-3 rounded-2xl">
-            <span className="font-mono text-xs text-[#FFEEA8] uppercase font-semibold">Community Guidelines</span>
-            <h3 className="heading-h2 text-sm text-[#F7F8FC]">Honor Code</h3>
-            <ul className="text-xs text-[#A4B0C6] space-y-2 leading-relaxed">
+          {/* Honor Code */}
+          <div className="ui-card p-6 space-y-3">
+            <h2 className="heading-h2 text-base text-[#111827]">Honor Code</h2>
+            <ul className="text-xs text-[#475569] space-y-2.5 leading-relaxed">
               <li className="flex items-start gap-2">
-                <CheckCircle2 size={13} className="text-[#FFEEA8] shrink-0 mt-0.5" />
+                <CheckCircle2 size={14} className="text-[#047857] shrink-0 mt-0.5" />
                 <span>Both partners share knowledge reciprocally with zero monetary fees.</span>
               </li>
               <li className="flex items-start gap-2">
-                <CheckCircle2 size={13} className="text-[#FFEEA8] shrink-0 mt-0.5" />
+                <CheckCircle2 size={14} className="text-[#047857] shrink-0 mt-0.5" />
                 <span>Complete weekly milestones to maintain verified standing.</span>
               </li>
               <li className="flex items-start gap-2">
-                <CheckCircle2 size={13} className="text-[#FFEEA8] shrink-0 mt-0.5" />
-                <span>Earn 1 Reputation Credit for each verified completion.</span>
+                <CheckCircle2 size={14} className="text-[#047857] shrink-0 mt-0.5" />
+                <span>Earn 1 reputation credit for each verified completion.</span>
               </li>
             </ul>
           </div>
-        </div>
+        </aside>
       </div>
 
       {/* Reschedule Modal */}
       {rescheduleModalOpen && rescheduleTarget && (
-        <div className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
-          <div className="z-[300] ui-card rounded-2xl max-w-md w-full p-6 bg-[#283144] border border-[rgba(255,255,255,0.15)] shadow-2xl space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-[rgba(255,255,255,0.1)]">
-              <div>
-                <span className="font-mono text-[10px] text-[#FFEEA8] uppercase font-semibold">Coordinate Time</span>
-                <h3 className="heading-h2 text-base text-[#F7F8FC]">
-                  Reschedule with {rescheduleTarget.otherUser?.fullname?.firstname || 'Partner'}
-                </h3>
-              </div>
+        <div
+          className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-[#0C111B]/60 backdrop-blur-xs"
+          onClick={() => setRescheduleModalOpen(false)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="reschedule-modal-title"
+            onClick={(e) => e.stopPropagation()}
+            className="z-[300] ui-card max-w-md w-full p-6 shadow-2xl space-y-4"
+          >
+            <div className="flex items-center justify-between pb-3 border-b border-[#E2E8F0]">
+              <h2 id="reschedule-modal-title" className="heading-h2 text-base text-[#111827]">
+                Schedule with {rescheduleTarget.otherUser?.fullname?.firstname || 'Partner'}
+              </h2>
               <button
+                type="button"
                 onClick={() => setRescheduleModalOpen(false)}
-                className="p-1.5 rounded-xl hover:bg-[#171D2B] text-[#A4B0C6] hover:text-[#F7F8FC]"
+                className="p-2 rounded-lg hover:bg-[#EEF1F6] text-[#475569] hover:text-[#111827] cursor-pointer"
+                aria-label="Close"
               >
                 <X size={18} />
               </button>
             </div>
 
             <form onSubmit={handleSaveReschedule} className="space-y-4">
-              <div>
-                <label className="font-mono text-[10px] text-[#A4B0C6] uppercase font-semibold block mb-1.5">Pick New Date</label>
+              <div className="input-group">
+                <label htmlFor="reschedule-date" className="input-label">Date</label>
                 <input
+                  id="reschedule-date"
                   type="date"
                   value={rescheduleDate}
                   min={new Date().toISOString().split('T')[0]}
                   onChange={(e) => setRescheduleDate(e.target.value)}
-                  className="input-field w-full py-2 px-3 text-xs rounded-xl bg-[#171D2B]"
+                  className="input-field"
                   required
                 />
               </div>
 
               <div>
-                <label className="font-mono text-[10px] text-[#A4B0C6] uppercase font-semibold block mb-1.5">Select Time Slot</label>
+                <span className="input-label block mb-2">Time slot</span>
                 <div className="grid grid-cols-3 gap-2">
                   {TIME_SLOTS.map((s) => (
                     <button
                       key={s.time}
                       type="button"
                       onClick={() => setRescheduleSlot(s.time)}
-                      className={`p-2 rounded-xl text-center border text-xs font-semibold ${
+                      className={`p-2 rounded-lg text-center border text-xs font-semibold transition-colors cursor-pointer tabular-nums ${
                         rescheduleSlot === s.time
-                          ? 'bg-[#2B3F74] text-white border-[#FFEEA8]'
-                          : 'bg-[#171D2B] text-[#A4B0C6] border-[rgba(255,255,255,0.08)]'
+                          ? 'bg-[#1D4ED8] text-white border-[#1D4ED8]'
+                          : 'bg-white text-[#475569] border-[#E2E8F0] hover:border-[#CBD5E1]'
                       }`}
                     >
                       {s.label}
@@ -733,17 +719,17 @@ const Dashboard = () => {
               </div>
 
               <div>
-                <label className="font-mono text-[10px] text-[#A4B0C6] uppercase font-semibold block mb-1.5">Duration</label>
+                <span className="input-label block mb-2">Duration</span>
                 <div className="grid grid-cols-3 gap-2">
                   {[30, 45, 60].map((mins) => (
                     <button
                       key={mins}
                       type="button"
                       onClick={() => setRescheduleDuration(mins)}
-                      className={`p-2 rounded-xl text-center border text-xs font-semibold ${
+                      className={`p-2 rounded-lg text-center border text-xs font-semibold transition-colors cursor-pointer tabular-nums ${
                         rescheduleDuration === mins
-                          ? 'bg-[#2B3F74] text-white border-[#FFEEA8]'
-                          : 'bg-[#171D2B] text-[#A4B0C6] border-[rgba(255,255,255,0.08)]'
+                          ? 'bg-[#1D4ED8] text-white border-[#1D4ED8]'
+                          : 'bg-white text-[#475569] border-[#E2E8F0] hover:border-[#CBD5E1]'
                       }`}
                     >
                       {mins} mins
@@ -756,16 +742,16 @@ const Dashboard = () => {
                 <button
                   type="button"
                   onClick={() => setRescheduleModalOpen(false)}
-                  className="flex-1 btn btn-secondary text-xs py-2 rounded-xl"
+                  className="flex-1 btn btn-secondary"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={rescheduling}
-                  className="flex-1 btn btn-primary text-xs py-2 rounded-xl"
+                  className="flex-1 btn btn-primary"
                 >
-                  {rescheduling ? 'Saving...' : 'Update Schedule'}
+                  {rescheduling ? 'Saving...' : 'Update schedule'}
                 </button>
               </div>
             </form>
@@ -775,21 +761,33 @@ const Dashboard = () => {
 
       {/* AI Curriculum Modal */}
       {curriculumModalOpen && (
-        <div className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
-          <div className="z-[300] ui-card rounded-2xl max-w-2xl w-full max-h-[85vh] flex flex-col overflow-hidden bg-[#283144] border border-[rgba(255,255,255,0.15)] shadow-2xl">
-            <div className="p-5 border-b border-[rgba(255,255,255,0.1)] flex items-center justify-between bg-[#202738]">
+        <div
+          className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-[#0C111B]/60 backdrop-blur-xs"
+          onClick={() => setCurriculumModalOpen(false)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="curriculum-modal-title"
+            onClick={(e) => e.stopPropagation()}
+            className="z-[300] ui-card max-w-2xl w-full max-h-[85vh] flex flex-col overflow-hidden shadow-2xl"
+          >
+            <div className="p-5 border-b border-[#E2E8F0] flex items-center justify-between bg-[#F6F7F9]">
               <div>
-                <span className="font-mono text-[10px] text-[#FFEEA8] uppercase font-semibold">
-                  Reciprocal Roadmap {activeCurriculumSwap?.otherUser?.fullname?.firstname ? `• With ${activeCurriculumSwap.otherUser.fullname.firstname}` : ''}
-                </span>
-                <h3 className="heading-h2 text-lg text-[#F7F8FC]">
+                <h2 id="curriculum-modal-title" className="heading-h2 text-lg text-[#111827]">
                   {curriculumData?.title || '4-Week Study Syllabus'}
-                </h3>
+                </h2>
+                {activeCurriculumSwap?.otherUser?.fullname?.firstname && (
+                  <p className="text-xs text-[#5B687D] mt-0.5">
+                    With {activeCurriculumSwap.otherUser.fullname.firstname}
+                  </p>
+                )}
               </div>
               <button
+                type="button"
                 onClick={() => setCurriculumModalOpen(false)}
-                className="p-1.5 rounded-xl hover:bg-[#171D2B] text-[#A4B0C6] hover:text-[#F7F8FC]"
-                aria-label="Close modal"
+                className="p-2 rounded-lg hover:bg-[#EEF1F6] text-[#475569] hover:text-[#111827] cursor-pointer"
+                aria-label="Close"
               >
                 <X size={18} />
               </button>
@@ -797,50 +795,51 @@ const Dashboard = () => {
 
             <div className="p-6 overflow-y-auto space-y-4 flex-grow">
               {curriculumLoading ? (
-                <div className="space-y-4 py-8">
-                  <div className="h-4 w-1/3 bg-[#202738] rounded-md skeleton-shimmer" />
-                  <div className="h-16 w-full bg-[#202738] rounded-xl skeleton-shimmer" />
-                  <div className="h-16 w-full bg-[#202738] rounded-xl skeleton-shimmer" />
-                  <div className="h-16 w-full bg-[#202738] rounded-xl skeleton-shimmer" />
+                <div className="space-y-4 py-6">
+                  <div className="h-4 w-1/3 skeleton-shimmer" />
+                  <div className="h-16 w-full skeleton-shimmer" />
+                  <div className="h-16 w-full skeleton-shimmer" />
+                  <div className="h-16 w-full skeleton-shimmer" />
                 </div>
               ) : curriculumData ? (
-                <div className="space-y-6">
-                  <div className="p-4 rounded-xl bg-[#202738] border border-[rgba(255,255,255,0.08)] space-y-2">
+                <div className="space-y-5">
+                  <div className="p-4 rounded-xl bg-[#F6F7F9] space-y-2">
                     <div className="flex items-center justify-between gap-2 flex-wrap">
-                      <p className="font-mono text-[10px] text-[#A4B0C6] uppercase">Overview</p>
+                      <span className="text-xs font-semibold text-[#5B687D]">Overview</span>
                       {curriculumData.recommendedSessionCadence && (
-                        <span className="tag-chip text-[10px]">{curriculumData.recommendedSessionCadence}</span>
+                        <span className="tag-teach">{curriculumData.recommendedSessionCadence}</span>
                       )}
                     </div>
-                    <p className="text-sm font-semibold text-[#F7F8FC]">
+                    <p className="text-sm font-medium text-[#111827]">
                       {curriculumData.summary || curriculumData.overview}
                     </p>
                   </div>
 
-                  <div className="space-y-3">
+                  <div className="divide-y divide-[#E2E8F0] border border-[#E2E8F0] rounded-xl overflow-hidden">
                     {(curriculumData.weeks || curriculumData.weeklyPlan || []).map((week) => (
-                      <div key={week.week} className="p-4 rounded-xl bg-[#202738] border border-[rgba(255,255,255,0.08)] space-y-2">
+                      <div key={week.week} className="p-4 bg-white space-y-2">
                         <div className="flex items-center justify-between">
-                          <span className="font-mono text-xs font-bold text-[#FFEEA8]">WEEK 0{week.week}</span>
-                          <span className="tag-chip text-[9px]">MILESTONE</span>
+                          <span className="font-mono text-xs font-semibold text-[#1D4ED8] tabular-nums">
+                            Week {week.week}
+                          </span>
                         </div>
-                        <h4 className="font-bold text-sm text-[#F7F8FC]">{week.focus}</h4>
+                        <h3 className="font-semibold text-sm text-[#111827]">{week.focus}</h3>
                         {week.learnTopic || week.teachTopic || week.milestoneExercise ? (
-                          <div className="space-y-1.5 text-xs text-[#A4B0C6] pt-1">
+                          <div className="space-y-1.5 text-xs text-[#475569] pt-1">
                             {week.learnTopic && (
-                              <p><span className="font-mono text-[#FFEEA8] font-semibold">Learn:</span> {week.learnTopic}</p>
+                              <p><strong className="text-[#115E59]">Learn:</strong> {week.learnTopic}</p>
                             )}
                             {week.teachTopic && (
-                              <p><span className="font-mono text-[#F7F8FC] font-semibold">Teach:</span> {week.teachTopic}</p>
+                              <p><strong className="text-[#1E40AF]">Teach:</strong> {week.teachTopic}</p>
                             )}
                             {week.milestoneExercise && (
-                              <p className="pt-1 border-t border-[rgba(255,255,255,0.06)]">
-                                <span className="font-mono text-[#FFA502] font-semibold">Exercise:</span> {week.milestoneExercise}
+                              <p className="pt-1.5 border-t border-[#E2E8F0]">
+                                <strong className="text-[#B45309]">Exercise:</strong> {week.milestoneExercise}
                               </p>
                             )}
                           </div>
                         ) : (
-                          <ul className="text-xs text-[#A4B0C6] space-y-1 list-disc list-inside">
+                          <ul className="text-xs text-[#475569] space-y-1 list-disc list-inside">
                             {week.actionItems?.map((item, idx) => (
                               <li key={idx}>{item}</li>
                             ))}
@@ -851,22 +850,24 @@ const Dashboard = () => {
                   </div>
                 </div>
               ) : (
-                <p className="text-xs text-[#A4B0C6] text-center py-8">No plan generated.</p>
+                <p className="text-sm text-[#5B687D] text-center py-8">No study plan generated.</p>
               )}
             </div>
 
-            <div className="p-4 border-t border-[rgba(255,255,255,0.1)] bg-[#202738] flex justify-between items-center">
+            <div className="p-4 border-t border-[#E2E8F0] bg-[#F6F7F9] flex justify-between items-center">
               <button
+                type="button"
                 onClick={handleCopyCurriculum}
                 disabled={!curriculumData}
-                className="btn btn-secondary text-xs py-2 px-4 flex items-center gap-1.5 rounded-xl"
+                className="btn btn-secondary text-xs"
               >
-                {copied ? <Check size={14} className="text-[#FFEEA8]" /> : <Copy size={14} />}
-                <span>{copied ? 'Copied' : 'Copy Syllabus'}</span>
+                {copied ? <Check size={14} className="text-[#047857]" /> : <Copy size={14} />}
+                <span>{copied ? 'Copied' : 'Copy syllabus'}</span>
               </button>
               <button
+                type="button"
                 onClick={() => setCurriculumModalOpen(false)}
-                className="btn btn-primary text-xs py-2 px-4 rounded-xl"
+                className="btn btn-primary text-xs"
               >
                 Close
               </button>

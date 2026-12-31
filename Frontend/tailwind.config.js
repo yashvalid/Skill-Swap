@@ -7,71 +7,45 @@ export default {
   theme: {
     extend: {
       colors: {
-        primary: {
-          DEFAULT: "#202738",
-          hover: "#283144",
-          dark: "#171D2B",
-        },
-        secondary: {
-          DEFAULT: "#2B3F74",
-          hover: "#385296",
-          active: "#4e3ec8",
-          subtle: "rgba(43, 63, 116, 0.15)",
-        },
-        tertiary: {
-          DEFAULT: "#FFEEA8",
-          hover: "#FFEEA8",
-          subtle: "rgba(255, 238, 168, 0.15)",
-        },
-        orange: {
-          DEFAULT: "#D72E2B",
-          hover: "#BE2421",
-          active: "#cc4948",
-          subtle: "rgba(215, 46, 43, 0.15)",
-        },
-        background: "#202738",
+        canvas: "#F6F7F9",
         surface: {
-          DEFAULT: "#283144",
-          subtle: "#202738",
-          deep: "#171D2B",
-          hover: "#313C52",
-          dark: "#121722",
-          card: "rgba(255, 255, 255, 0.04)",
+          DEFAULT: "#FFFFFF",
+          subtle: "#EEF1F6",
+          muted: "#E4E9F1",
+        },
+        ink: {
+          DEFAULT: "#111827",
+          elevated: "#1B2436",
+          deep: "#0C111B",
+        },
+        brand: {
+          DEFAULT: "#1D4ED8",
+          hover: "#1E40AF",
+          active: "#1E3A8A",
+          soft: "#EFF4FF",
+        },
+        learn: {
+          DEFAULT: "#0F766E",
+          hover: "#115E59",
+          soft: "#EEFBF9",
         },
         text: {
-          DEFAULT: "#F7F8FC",
-          muted: "#A4B0C6",
-          subtle: "#71809B",
+          DEFAULT: "#111827",
+          secondary: "#475569",
+          muted: "#5B687D",
         },
         border: {
-          subtle: "rgba(255, 255, 255, 0.12)",
-          hover: "rgba(43, 63, 116, 0.4)",
-          strong: "rgba(255, 238, 168, 0.4)",
-          focus: "#2B3F74",
+          subtle: "#E2E8F0",
+          strong: "#CBD5E1",
         },
-        error: "#D72E2B",
-        success: "#FFEEA8",
-        warning: "#FFA502",
+        danger: "#DC2626",
+        success: "#047857",
+        warning: "#B45309",
       },
       fontFamily: {
-        sans: ["-apple-system", "BlinkMacSystemFont", "'Segoe UI'", "Roboto", "'Helvetica Neue'", "Arial", "sans-serif"],
-        display: ["-apple-system", "BlinkMacSystemFont", "'Segoe UI'", "Roboto", "'Helvetica Neue'", "Arial", "sans-serif"],
-        mono: ["'JetBrains Mono'", "monospace"],
-      },
-      borderRadius: {
-        sm: "0.25rem",
-        DEFAULT: "0.5rem",
-        md: "0.5rem",
-        lg: "0.75rem",
-        xl: "1rem",
-        "2xl": "1.25rem",
-        "3xl": "1.5rem",
-        full: "9999px",
-      },
-      boxShadow: {
-        card: "0 2px 12px rgba(0, 0, 0, 0.06)",
-        hover: "0 4px 14px rgba(0, 0, 0, 0.15)",
-        lift: "0 4px 14px rgba(0, 0, 0, 0.15)",
+        display: ["'Bricolage Grotesque'", "ui-sans-serif", "system-ui", "sans-serif"],
+        sans: ["'Figtree'", "ui-sans-serif", "system-ui", "sans-serif"],
+        mono: ["'JetBrains Mono'", "ui-monospace", "monospace"],
       },
       zIndex: {
         base: "0",
@@ -83,4 +57,4 @@ export default {
     },
   },
   plugins: [],
-}
+};

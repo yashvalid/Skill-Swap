@@ -39,7 +39,6 @@ const Feed = () => {
   const [previewUrl, setPreviewUrl] = useState(null);
   const [uploading, setUploading] = useState(false);
 
-  // Comments management per post
   const [activeCommentsPostId, setActiveCommentsPostId] = useState(null);
   const [commentsMap, setCommentsMap] = useState({});
   const [newComment, setNewComment] = useState('');
@@ -48,6 +47,15 @@ const Feed = () => {
   useEffect(() => {
     fetchPosts(1, false);
   }, []);
+
+  useEffect(() => {
+    if (!isUploadModalOpen) return undefined;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setIsUploadModalOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isUploadModalOpen]);
 
   const fetchPosts = async (targetPage = 1, append = false) => {
     if (append) {
@@ -181,7 +189,7 @@ const Feed = () => {
       setNewPostContent('');
       setSelectedFile(null);
       setPreviewUrl(null);
-      toast.success('Showcase published to the community feed!');
+      toast.success('Showcase published');
     } catch (err) {
       toast.error(err.response?.data?.message || 'Failed to create post');
     } finally {
@@ -201,73 +209,73 @@ const Feed = () => {
     }
     if (post.exchange?.category === activeCategory) return true;
     const catLower = activeCategory.toLowerCase();
-    return post.content?.toLowerCase().includes(catLower) || 
+    return post.content?.toLowerCase().includes(catLower) ||
            post.user?.role?.toLowerCase().includes(catLower) ||
            (post.tags && post.tags.some(t => t.toLowerCase().includes(catLower.replace(/[^a-z]/g, ''))));
   });
 
+  const topPost = [...posts].sort((a, b) => (b.likes?.length || 0) - (a.likes?.length || 0))[0];
+
   return (
-    <div className="max-w-[1280px] mx-auto px-4 sm:px-6 py-6 sm:py-10">
-      
+    <div className="max-w-[1280px] mx-auto px-4 sm:px-6 py-8 sm:py-10">
       {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-8 pb-6 border-b border-[rgba(255,255,255,0.12)]">
+      <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 pb-6 border-b border-[#E2E8F0]">
         <div>
-          <span className="font-mono text-xs uppercase text-[#FFEEA8] font-semibold tracking-wider block mb-1">
-            Community Showcases
-          </span>
-          <h1 className="heading-h1 text-[#F7F8FC]">
-            Peer Projects & Milestone Proof
+          <h1 className="heading-h1 text-[#111827]">
+            Showcases & Milestone Proof
           </h1>
-          <p className="body-md text-sm text-[#A4B0C6] mt-1 max-w-2xl">
-            Live project demos, milestone deliverables, and practical takeaways shared by members after their 1-on-1 skill swaps.
+          <p className="text-sm text-[#475569] mt-1.5 prose-measure">
+            Project demos, milestone deliverables, and takeaways shared by members after their 1-on-1 swaps.
           </p>
         </div>
 
         <button
+          type="button"
           onClick={handleOpenUpload}
-          className="btn btn-cta text-xs py-2.5 px-4 shrink-0 flex items-center gap-2 rounded-xl shadow-md"
+          className="btn btn-primary shrink-0 self-start sm:self-auto"
         >
-          <Plus size={15} />
-          <span>Publish Showcase</span>
+          <Plus size={16} />
+          <span>Publish showcase</span>
         </button>
-      </div>
+      </header>
 
-      {/* Main 2-Column Responsive Layout */}
+      {/* Main 2-Column Layout */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        
-        {/* Left Column: Feed Stream (8 cols) */}
+        {/* Feed Stream (8 cols) */}
         <div className="lg:col-span-8 space-y-6">
-          
-          {/* Quick-Share Mini Composer */}
-          <div className="ui-card p-4 sm:p-5 bg-[#283144] border border-[rgba(255,255,255,0.12)] rounded-2xl flex items-center gap-3.5 shadow-sm">
-            <div className="w-10 h-10 rounded-full bg-[#2B3F74] text-white font-mono font-bold text-sm flex items-center justify-center shrink-0 shadow-xs">
+          {/* Quick Composer */}
+          <div className="ui-card p-4 flex items-center gap-3">
+            <div className="w-10 h-10 rounded-full bg-[#1D4ED8] text-white font-semibold text-sm flex items-center justify-center shrink-0">
               {user?.fullname?.firstname?.[0] || 'U'}
             </div>
             <button
+              type="button"
               onClick={handleOpenUpload}
-              className="flex-grow text-left px-4 py-2.5 rounded-xl bg-[#202738] hover:bg-[#171D2B] text-xs text-[#A4B0C6] border border-[rgba(255,255,255,0.08)] hover:border-[rgba(255,255,255,0.15)] transition-colors cursor-pointer"
+              className="flex-grow text-left px-4 py-2.5 rounded-lg bg-[#F6F7F9] hover:bg-[#EEF1F6] text-sm text-[#5B687D] border border-[#E2E8F0] transition-colors cursor-pointer"
             >
-              Completed a swap milestone? Share your proof or project with peers...
+              Completed a swap milestone? Share your work with peers...
             </button>
             <button
+              type="button"
               onClick={handleOpenUpload}
-              className="p-2.5 rounded-xl bg-[#202738] hover:bg-[#2B3F74] text-[#FFEEA8] hover:text-white border border-[rgba(255,255,255,0.08)] transition-colors shrink-0"
-              title="Attach media and publish"
+              className="w-10 h-10 rounded-lg bg-[#F6F7F9] hover:bg-[#EFF4FF] text-[#1D4ED8] border border-[#E2E8F0] flex items-center justify-center transition-colors shrink-0 cursor-pointer"
+              aria-label="Attach media and publish showcase"
             >
-              <ImageIcon size={16} />
+              <ImageIcon size={17} />
             </button>
           </div>
 
           {/* Category Filter Tabs */}
-          <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-none touch-pan-x">
+          <div className="flex gap-1.5 overflow-x-auto pb-1 touch-pan-x">
             {CATEGORIES.map(cat => (
               <button
                 key={cat}
+                type="button"
                 onClick={() => setActiveCategory(cat)}
-                className={`px-3.5 py-1.5 rounded-xl text-xs font-mono font-medium transition-colors whitespace-nowrap cursor-pointer border ${
+                className={`px-3.5 py-2 rounded-lg text-xs font-medium transition-colors whitespace-nowrap cursor-pointer border ${
                   activeCategory === cat
-                    ? 'bg-[#2B3F74] text-white border-[#2B3F74] font-bold shadow-xs'
-                    : 'bg-[#283144] text-[#A4B0C6] border-[rgba(255,255,255,0.08)] hover:text-[#F7F8FC] hover:border-[#2B3F74]'
+                    ? 'bg-[#1D4ED8] text-white border-[#1D4ED8]'
+                    : 'bg-white text-[#475569] border-[#E2E8F0] hover:text-[#111827] hover:border-[#CBD5E1]'
                 }`}
               >
                 {cat}
@@ -279,23 +287,24 @@ const Feed = () => {
           {loading ? (
             <div className="space-y-6">
               {[1, 2, 3].map(i => (
-                <div key={i} className="ui-card p-6 h-72 skeleton-shimmer rounded-2xl" />
+                <div key={i} className="ui-card p-6 h-72 skeleton-shimmer" />
               ))}
             </div>
           ) : filteredPosts.length === 0 ? (
-            <div className="ui-card p-12 text-center bg-[#283144] border border-[rgba(255,255,255,0.12)] rounded-2xl">
-              <div className="w-12 h-12 rounded-2xl bg-[#202738] text-[#FFEEA8] flex items-center justify-center mx-auto mb-3 border border-[rgba(255,238,168,0.2)]">
+            <div className="ui-card p-10 text-center">
+              <div className="w-12 h-12 rounded-xl bg-[#EEF1F6] text-[#1D4ED8] flex items-center justify-center mx-auto mb-3">
                 <Layers size={22} />
               </div>
-              <h3 className="font-bold text-base text-[#F7F8FC] mb-1">No Showcases in this Category</h3>
-              <p className="text-xs text-[#A4B0C6] mb-4">
-                Be the first to publish a milestone demo in {activeCategory}!
+              <h2 className="font-semibold text-base text-[#111827] mb-1">No showcases in {activeCategory}</h2>
+              <p className="text-sm text-[#475569] mb-5">
+                Be the first to share a milestone demo in this category.
               </p>
               <button
+                type="button"
                 onClick={() => setActiveCategory('All')}
-                className="btn btn-secondary text-xs py-2 px-4 rounded-xl"
+                className="btn btn-secondary"
               >
-                View All Showcases
+                View all showcases
               </button>
             </div>
           ) : (
@@ -306,72 +315,73 @@ const Feed = () => {
                 const isLiked = user ? post.likes?.includes(user._id) : false;
 
                 return (
-                  <article
-                    key={post._id}
-                    className="ui-card overflow-hidden bg-[#283144] border border-[rgba(255,255,255,0.12)] hover:border-[#2B3F74] transition-colors rounded-2xl shadow-sm"
-                  >
+                  <article key={post._id} className="ui-card overflow-hidden">
                     {/* Post Meta Header */}
-                    <div className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[rgba(255,255,255,0.08)] bg-[#202738]">
-                      <div
-                        className="flex items-center gap-3.5 cursor-pointer group"
-                        onClick={() => post.user?._id && navigate(`/profile/${post.user._id}`)}
-                      >
-                        <div className="w-10 h-10 rounded-2xl overflow-hidden bg-[#171D2B] border border-[rgba(255,255,255,0.15)] shrink-0">
-                          <img
-                            src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${post.user?.fullname?.firstname || 'Builder'}`}
-                            alt=""
-                            className="w-full h-full object-cover"
-                          />
-                        </div>
-                        <div>
-                          <div className="flex items-center gap-2">
-                            <h3 className="font-bold text-sm text-[#F7F8FC] group-hover:underline">
-                              {post.user?.fullname?.firstname} {post.user?.fullname?.lastname}
-                            </h3>
-                            {isUserVerified(post.user) && (
-                              <span className="tag-chip text-[9px] py-0 px-1.5 font-mono" title="Verified Swap Member">
-                                VERIFIED
-                              </span>
-                            )}
+                    <div className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E2E8F0]">
+                      {post.user?._id ? (
+                        <Link to={`/profile/${post.user._id}`} className="flex items-center gap-3 group rounded-lg">
+                          <div className="w-10 h-10 rounded-full overflow-hidden bg-[#EEF1F6] border border-[#E2E8F0] shrink-0">
+                            <img
+                              src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${post.user?.fullname?.firstname || 'Builder'}`}
+                              alt=""
+                              className="w-full h-full object-cover"
+                            />
                           </div>
-                          <p className="text-xs text-[#A4B0C6] font-mono">
-                            {post.user?.role || 'Community Member'}
-                          </p>
+                          <div>
+                            <div className="flex items-center gap-2">
+                              <h3 className="font-semibold text-sm text-[#111827] group-hover:text-[#1D4ED8] transition-colors">
+                                {post.user?.fullname?.firstname} {post.user?.fullname?.lastname}
+                              </h3>
+                              {isUserVerified(post.user) && (
+                                <span className="tag-verified text-[11px] py-0 px-2">Verified</span>
+                              )}
+                            </div>
+                            <p className="text-xs text-[#5B687D]">
+                              {post.user?.role || 'Community Member'}
+                            </p>
+                          </div>
+                        </Link>
+                      ) : (
+                        <div className="flex items-center gap-3">
+                          <div className="w-10 h-10 rounded-full bg-[#EEF1F6] shrink-0" />
+                          <div>
+                            <h3 className="font-semibold text-sm text-[#111827]">Community Member</h3>
+                          </div>
                         </div>
-                      </div>
+                      )}
 
-                      {/* Right Meta: Duration Badge & Time */}
                       <div className="flex items-center gap-2 self-start sm:self-auto">
                         {post.exchange?.duration && (
-                          <span className="inline-flex items-center gap-1 font-mono text-[10px] bg-[rgba(255,238,168,0.12)] text-[#FFEEA8] border border-[rgba(255,238,168,0.3)] px-2.5 py-0.5 rounded-full font-semibold">
-                            <CheckCircle2 size={10} />
+                          <span className="tag-verified">
+                            <CheckCircle2 size={11} />
                             {post.exchange.duration}
                           </span>
                         )}
-                        <span className="font-mono text-[10px] text-[#71809B]">
-                          {post.createdAt ? new Date(post.createdAt).toLocaleDateString() : 'ACTIVE'}
+                        <span className="font-mono text-xs text-[#5B687D] tabular-nums">
+                          {post.createdAt ? new Date(post.createdAt).toLocaleDateString() : 'Active'}
                         </span>
                       </div>
                     </div>
 
-                    {/* Bilateral Exchange Pair Subheader */}
+                    {/* Bilateral Exchange Strip */}
                     {post.exchange && (
-                      <div className="px-5 py-2.5 bg-[#171D2B]/90 border-b border-[rgba(255,255,255,0.06)] flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
-                        <div className="flex items-center gap-1.5 text-[#F7F8FC]">
-                          <span className="text-[#FFEEA8] font-bold">1:1 SWAP:</span>
-                          <span className="text-[#A4B0C6]">{post.user?.fullname?.firstname}</span>
-                          <ArrowLeftRight size={12} className="text-[#FFEEA8]" />
-                          <span className="text-[#F7F8FC] font-semibold">{post.exchange.partnerName}</span>
+                      <div className="px-5 py-2.5 bg-[#F6F7F9] border-b border-[#E2E8F0] flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <div className="flex items-center gap-1.5 text-[#111827] font-medium">
+                          <span>{post.user?.fullname?.firstname}</span>
+                          <ArrowLeftRight size={13} className="text-[#1D4ED8]" />
+                          <span>{post.exchange.partnerName}</span>
                         </div>
-                        <div className="text-[11px] text-[#A4B0C6]">
-                          <span className="text-[#FFEEA8]">Taught:</span> {post.exchange.taught} • <span className="text-[#FFEEA8]">Learned:</span> {post.exchange.learned}
+                        <div className="flex items-center gap-2 text-[#475569]">
+                          <span><strong className="text-[#1E40AF]">Taught:</strong> {post.exchange.taught}</span>
+                          <span aria-hidden="true">·</span>
+                          <span><strong className="text-[#115E59]">Learned:</strong> {post.exchange.learned}</span>
                         </div>
                       </div>
                     )}
 
-                    {/* Post Media Display */}
+                    {/* Media */}
                     {post.mediaUrl && (
-                      <div className="aspect-video bg-[#171D2B] flex items-center justify-center overflow-hidden border-b border-[rgba(255,255,255,0.08)]">
+                      <div className="aspect-video bg-[#111827] flex items-center justify-center overflow-hidden border-b border-[#E2E8F0]">
                         {post.mediaType === 'video' ? (
                           <video src={post.mediaUrl} controls className="max-h-full w-full object-contain" />
                         ) : (
@@ -384,120 +394,118 @@ const Feed = () => {
                       </div>
                     )}
 
-                    {/* Post Description & Discussion */}
+                    {/* Body & Actions */}
                     <div className="p-5 sm:p-6">
-                      <p className="body-md text-sm text-[#F7F8FC] mb-4 leading-relaxed whitespace-pre-wrap">
+                      <p className="text-sm text-[#111827] mb-4 leading-relaxed whitespace-pre-wrap prose-measure">
                         {post.content}
                       </p>
 
-                      {/* Tag Chips */}
                       {post.tags && post.tags.length > 0 && (
                         <div className="flex flex-wrap gap-1.5 mb-5">
                           {post.tags.map((t, idx) => (
-                            <span
-                              key={idx}
-                              className="inline-flex items-center gap-1 font-mono text-[10px] bg-[#202738] text-[#A4B0C6] hover:text-[#FFEEA8] px-2.5 py-0.5 rounded-full border border-[rgba(255,255,255,0.08)] transition-colors cursor-pointer"
-                            >
+                            <span key={idx} className="tag-neutral">
                               #{t}
                             </span>
                           ))}
                         </div>
                       )}
 
-                      {/* Actions Bar */}
-                      <div className="flex items-center justify-between pt-4 border-t border-[rgba(255,255,255,0.08)]">
-                        <div className="flex items-center gap-3">
-                          {/* Like Button */}
+                      <div className="flex items-center justify-between pt-4 border-t border-[#E2E8F0]">
+                        <div className="flex items-center gap-2.5">
                           <button
+                            type="button"
                             onClick={() => handleLike(post._id)}
-                            className={`flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-xl border transition-colors cursor-pointer ${
+                            className={`inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg border transition-colors cursor-pointer ${
                               isLiked
-                                ? 'bg-[rgba(215,46,43,0.15)] text-[#D72E2B] border-[rgba(215,46,43,0.4)]'
-                                : 'bg-[#202738] text-[#A4B0C6] border-[rgba(255,255,255,0.1)] hover:border-[#D72E2B]/40 hover:text-[#D72E2B]'
+                                ? 'bg-[#FEF2F2] text-[#B91C1C] border-[#FECACA]'
+                                : 'bg-white text-[#475569] border-[#E2E8F0] hover:border-[#FECACA] hover:text-[#B91C1C]'
                             }`}
                           >
                             <Heart size={14} fill={isLiked ? 'currentColor' : 'none'} />
-                            <span className="font-mono">{post.likes?.length || 0}</span>
+                            <span className="tabular-nums">{post.likes?.length || 0}</span>
                           </button>
 
-                          {/* Comments Toggle */}
                           <button
+                            type="button"
                             onClick={() => toggleComments(post._id)}
-                            className={`flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-xl border transition-colors cursor-pointer ${
+                            className={`inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg border transition-colors cursor-pointer ${
                               isCommentsOpen
-                                ? 'bg-[#2B3F74] text-white border-[#2B3F74]'
-                                : 'bg-[#202738] text-[#A4B0C6] border-[rgba(255,255,255,0.1)] hover:border-[#2B3F74] hover:text-[#F7F8FC]'
+                                ? 'bg-[#EFF4FF] text-[#1E40AF] border-[#BFDBFE]'
+                                : 'bg-white text-[#475569] border-[#E2E8F0] hover:border-[#CBD5E1] hover:text-[#111827]'
                             }`}
                           >
                             <MessageCircle size={14} />
-                            <span className="font-mono">
+                            <span className="tabular-nums">
                               Comments ({commentsMap[post._id]?.length ?? post.commentsCount ?? 0})
                             </span>
                           </button>
                         </div>
 
                         <button
+                          type="button"
                           onClick={() => handleShare(post._id)}
-                          className="p-2 rounded-xl text-[#A4B0C6] hover:text-[#F7F8FC] hover:bg-[#202738] transition-colors cursor-pointer"
-                          title="Share link"
+                          className="p-2 rounded-lg text-[#475569] hover:text-[#111827] hover:bg-[#EEF1F6] transition-colors cursor-pointer"
+                          aria-label="Copy showcase link"
                         >
                           <Share2 size={16} />
                         </button>
                       </div>
 
-                      {/* Collapsible Comments Section */}
+                      {/* Collapsible Comments */}
                       {isCommentsOpen && (
-                        <div className="mt-5 pt-5 border-t border-[rgba(255,255,255,0.08)] space-y-4">
+                        <div className="mt-5 pt-5 border-t border-[#E2E8F0] space-y-4">
                           <div className="space-y-3 max-h-60 overflow-y-auto pr-1">
                             {commentsLoading ? (
                               <div className="space-y-2 py-2">
-                                <div className="h-10 skeleton-shimmer rounded-xl" />
-                                <div className="h-10 skeleton-shimmer rounded-xl" />
+                                <div className="h-10 skeleton-shimmer" />
+                                <div className="h-10 skeleton-shimmer" />
                               </div>
                             ) : postComments.length > 0 ? (
                               postComments.map((comment) => (
-                                <div key={comment._id} className="flex gap-3 items-start text-xs bg-[#202738] p-3 rounded-xl border border-[rgba(255,255,255,0.08)]">
-                                  <div className="w-7 h-7 rounded-2xl overflow-hidden bg-[#171D2B] shrink-0 border border-[rgba(255,255,255,0.1)]">
+                                <div key={comment._id} className="flex gap-3 items-start text-xs bg-[#F6F7F9] p-3 rounded-lg">
+                                  <div className="w-7 h-7 rounded-full overflow-hidden bg-white border border-[#E2E8F0] shrink-0">
                                     <img
                                       src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${comment.user?.fullname?.firstname || 'U'}`}
                                       alt=""
                                       className="w-full h-full object-cover"
                                     />
                                   </div>
-                                  <div className="flex-1">
-                                    <div className="flex items-center justify-between mb-1">
-                                      <span className="font-bold text-[#F7F8FC]">
-                                        {comment.user?.fullname?.firstname}
-                                      </span>
-                                      <span className="text-[10px] font-mono text-[#71809B]">CONTRIBUTOR</span>
-                                    </div>
-                                    <p className="text-[#A4B0C6] leading-normal">{comment.content}</p>
+                                  <div className="flex-1 min-w-0">
+                                    <span className="font-semibold text-[#111827] block mb-0.5">
+                                      {comment.user?.fullname?.firstname}
+                                    </span>
+                                    <p className="text-[#475569] leading-relaxed">{comment.content}</p>
                                   </div>
                                 </div>
                               ))
                             ) : (
-                              <p className="text-xs text-[#71809B] italic py-2 text-center font-mono">
-                                No review notes yet. Join the technical discussion!
+                              <p className="text-xs text-[#5B687D] py-2 text-center">
+                                No comments yet. Start the discussion below.
                               </p>
                             )}
                           </div>
 
-                          {/* Comment Input */}
-                          <div className="flex items-center gap-2 pt-2">
+                          <div className="flex items-center gap-2 pt-1">
+                            <label htmlFor={`comment-input-${post._id}`} className="sr-only">
+                              Add a comment
+                            </label>
                             <input
+                              id={`comment-input-${post._id}`}
                               type="text"
-                              placeholder="Add feedback or inquiry..."
+                              placeholder="Add feedback or a question..."
                               value={newComment}
                               onChange={(e) => setNewComment(e.target.value)}
                               onKeyDown={(e) => e.key === 'Enter' && handleComment(post._id)}
-                              className="input-field text-xs py-2 flex-grow rounded-xl"
+                              className="input-field py-2 text-sm flex-grow"
                             />
                             <button
+                              type="button"
                               onClick={() => handleComment(post._id)}
                               disabled={!newComment.trim()}
-                              className="btn btn-primary text-xs py-2 px-3.5 rounded-xl shrink-0 disabled:opacity-40"
+                              className="btn btn-primary min-h-[38px] px-3.5 shrink-0"
+                              aria-label="Post comment"
                             >
-                              <Send size={13} />
+                              <Send size={14} />
                             </button>
                           </div>
                         </div>
@@ -513,9 +521,9 @@ const Feed = () => {
                     type="button"
                     onClick={() => fetchPosts(page + 1, true)}
                     disabled={loadingMore}
-                    className="btn btn-secondary text-xs font-mono py-2 px-5 rounded-xl disabled:opacity-50"
+                    className="btn btn-secondary"
                   >
-                    {loadingMore ? 'Loading more showcases...' : 'Load more showcases'}
+                    {loadingMore ? 'Loading more...' : 'Load more showcases'}
                   </button>
                 </div>
               )}
@@ -523,165 +531,150 @@ const Feed = () => {
           )}
         </div>
 
-        {/* Right Column: Community Sidebar (4 cols) */}
+        {/* Right Sidebar (4 cols) */}
         <aside className="lg:col-span-4 space-y-6">
-          
-          {/* Widget 1: Community Momentum Stats (sourced from backend DB) */}
-          <div className="ui-card p-5 bg-[#283144] border border-[rgba(255,255,255,0.12)] rounded-2xl space-y-4 shadow-sm">
-            <div className="flex items-center justify-between pb-3 border-b border-[rgba(255,255,255,0.08)]">
-              <div className="flex items-center gap-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-[#FFEEA8] animate-pulse" />
-                <h3 className="font-mono text-xs uppercase tracking-wider text-[#F7F8FC] font-bold">
-                  Community Momentum
-                </h3>
-              </div>
-              <span className="tag-chip text-[9px] py-0 px-2 font-mono">LIVE</span>
-            </div>
+          {/* Community Momentum */}
+          <div className="ui-card p-5 space-y-4">
+            <h2 className="heading-h2 text-base text-[#111827]">
+              Community Momentum
+            </h2>
 
             <div className="grid grid-cols-3 gap-2.5 text-center">
-              <div className="p-3 bg-[#202738] rounded-xl border border-[rgba(255,255,255,0.06)]">
-                <p className="text-xl font-bold text-[#FFEEA8] font-mono">
+              <div className="p-3 bg-[#F6F7F9] rounded-lg">
+                <p className="text-xl font-bold text-[#1D4ED8] tabular-nums">
                   {feedStats.completedSwaps ?? 0}
                 </p>
-                <p className="text-[10px] text-[#A4B0C6] font-mono mt-0.5 uppercase">Swaps Done</p>
+                <p className="text-xs text-[#5B687D] mt-0.5">Swaps</p>
               </div>
-              <div className="p-3 bg-[#202738] rounded-xl border border-[rgba(255,255,255,0.06)]">
-                <p className="text-xl font-bold text-[#F7F8FC] font-mono">
+              <div className="p-3 bg-[#F6F7F9] rounded-lg">
+                <p className="text-xl font-bold text-[#0F766E] tabular-nums">
                   {feedStats.averageRating != null ? `${feedStats.averageRating}/5` : '—'}
                 </p>
-                <p className="text-[10px] text-[#A4B0C6] font-mono mt-0.5 uppercase">Avg Rating</p>
+                <p className="text-xs text-[#5B687D] mt-0.5">Rating</p>
               </div>
-              <div className="p-3 bg-[#202738] rounded-xl border border-[rgba(255,255,255,0.06)]">
-                <p className="text-xl font-bold text-[#D72E2B] font-mono">
+              <div className="p-3 bg-[#F6F7F9] rounded-lg">
+                <p className="text-xl font-bold text-[#111827] tabular-nums">
                   {feedStats.totalShowcases ?? posts.length}
                 </p>
-                <p className="text-[10px] text-[#A4B0C6] font-mono mt-0.5 uppercase">Showcases</p>
+                <p className="text-xs text-[#5B687D] mt-0.5">Showcases</p>
               </div>
             </div>
 
-            <p className="text-xs text-[#A4B0C6] leading-relaxed">
-              Every showcase represents a peer milestone shared with zero monetary fees exchanged.
+            <p className="text-xs text-[#475569] leading-relaxed">
+              Every showcase represents a real peer milestone completed with zero fees exchanged.
             </p>
           </div>
 
-          {/* Widget 2: Trending Swap Showcases */}
-          <div className="ui-card p-5 bg-[#283144] border border-[rgba(255,255,255,0.12)] rounded-2xl space-y-4 shadow-sm">
-            <div className="flex items-center justify-between pb-3 border-b border-[rgba(255,255,255,0.08)]">
-              <div className="flex items-center gap-2">
-                <Flame size={15} className="text-[#D72E2B]" />
-                <h3 className="font-mono text-xs uppercase tracking-wider text-[#F7F8FC] font-bold">
-                  Recent Showcases
-                </h3>
-              </div>
-              <span className="font-mono text-[10px] text-[#71809B]">COMMUNITY</span>
+          {/* Recent Showcases */}
+          <div className="ui-card p-5 space-y-4">
+            <div className="flex items-center gap-2">
+              <Flame size={16} className="text-[#D97706]" />
+              <h2 className="heading-h2 text-base text-[#111827]">
+                Recent Showcases
+              </h2>
             </div>
 
-            <div className="space-y-2.5">
+            <div className="divide-y divide-[#E2E8F0]">
               {posts.slice(0, 4).map((p) => (
-                <div
+                <Link
                   key={p._id}
-                  onClick={() => p.user?._id ? navigate(`/profile/${p.user._id}`) : navigate('/marketplace')}
-                  className="p-3 bg-[#202738] hover:bg-[#171D2B] rounded-xl border border-[rgba(255,255,255,0.06)] hover:border-[#2B3F74] transition-colors cursor-pointer group"
+                  to={p.user?._id ? `/profile/${p.user._id}` : '/marketplace'}
+                  className="py-2.5 first:pt-0 last:pb-0 flex items-center justify-between gap-2 group"
                 >
-                  <div className="flex items-center justify-between text-xs font-semibold text-[#F7F8FC] mb-1">
-                    <span className="truncate group-hover:text-[#FFEEA8] transition-colors">
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium text-[#111827] group-hover:text-[#1D4ED8] transition-colors truncate">
                       {p.user?.fullname?.firstname} {p.user?.fullname?.lastname}
-                    </span>
-                    <span className="text-[10px] text-[#FFEEA8] font-mono shrink-0">
-                      {p.likes?.length || 0} likes
-                    </span>
+                    </p>
+                    <p className="text-xs text-[#5B687D] truncate">
+                      {p.user?.role || 'Community Exchange'}
+                    </p>
                   </div>
-                  <div className="text-[10px] font-mono text-[#71809B] truncate">
-                    {p.user?.role || 'Community Exchange'}
-                  </div>
-                </div>
+                  <span className="text-xs text-[#5B687D] tabular-nums shrink-0">
+                    {p.likes?.length || 0} likes
+                  </span>
+                </Link>
               ))}
               {posts.length === 0 && !loading && (
-                <p className="text-xs text-[#71809B] text-center py-2">No active showcases yet</p>
+                <p className="text-xs text-[#5B687D] py-2 text-center">No active showcases yet</p>
               )}
             </div>
 
-            <Link
-              to="/marketplace"
-              className="btn btn-secondary w-full text-xs py-2 justify-center rounded-xl"
-            >
-              <span>Explore All Skill Tracks</span>
-              <ArrowRight size={13} />
+            <Link to="/marketplace" className="btn btn-secondary w-full text-xs">
+              <span>Explore skill tracks</span>
+              <ArrowRight size={14} />
             </Link>
           </div>
 
-          {/* Widget 3: Top Showcase Contributor (live from posts) */}
-          {(() => {
-            const topPost = [...posts].sort((a, b) => (b.likes?.length || 0) - (a.likes?.length || 0))[0];
-            if (!topPost?.user) return null;
-            return (
-              <div className="ui-card p-5 bg-[#283144] border border-[rgba(255,255,255,0.12)] rounded-2xl space-y-3.5 shadow-sm">
-                <div className="flex items-center justify-between pb-2 border-b border-[rgba(255,255,255,0.08)]">
-                  <span className="tag-chip text-[9px] py-0 px-2 font-mono">TOP SHOWCASE</span>
-                  <span className="font-mono text-[10px] text-[#FFEEA8] font-semibold">
-                    {topPost.likes?.length || 0} LIKES
-                  </span>
-                </div>
-
-                <div className="flex items-center gap-3">
-                  <div className="w-11 h-11 rounded-2xl overflow-hidden bg-[#171D2B] border border-[rgba(255,255,255,0.15)] shrink-0">
-                    <img
-                      src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${topPost.user.fullname?.firstname || 'Member'}`}
-                      alt={topPost.user.fullname?.firstname || 'Member'}
-                      className="w-full h-full object-cover"
-                    />
-                  </div>
-                  <div className="min-w-0">
-                    <h4 className="font-bold text-sm text-[#F7F8FC] truncate">
-                      {topPost.user.fullname?.firstname} {topPost.user.fullname?.lastname}
-                    </h4>
-                    <p className="text-xs text-[#A4B0C6] truncate">
-                      {topPost.user.role || 'Community Member'}
-                    </p>
-                  </div>
-                </div>
-
-                <p className="text-xs text-[#A4B0C6] leading-relaxed line-clamp-3">
-                  "{topPost.content}"
-                </p>
-
-                <Link
-                  to={`/profile/${topPost.user._id}`}
-                  className="btn btn-primary w-full text-xs py-2 justify-center rounded-xl"
-                >
-                  <span>View {topPost.user.fullname?.firstname}'s Profile</span>
-                  <ArrowUpRight size={13} />
-                </Link>
+          {/* Top Showcase */}
+          {topPost?.user && (
+            <div className="ui-card p-5 space-y-3.5">
+              <div className="flex items-center justify-between">
+                <h2 className="heading-h2 text-base text-[#111827]">Top Showcase</h2>
+                <span className="tag-teach tabular-nums">{topPost.likes?.length || 0} likes</span>
               </div>
-            );
-          })()}
 
-          {/* Widget 4: Reciprocal Honor Code */}
-          <div className="ui-card p-5 bg-[#202738] border border-[rgba(255,255,255,0.08)] rounded-2xl space-y-2.5">
-            <div className="flex items-center gap-2 text-xs font-bold text-[#F7F8FC]">
-              <ShieldCheck size={16} className="text-[#FFEEA8]" />
-              <span>The Reciprocal Honor Code</span>
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-full overflow-hidden bg-[#EEF1F6] border border-[#E2E8F0] shrink-0">
+                  <img
+                    src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${topPost.user.fullname?.firstname || 'Member'}`}
+                    alt={topPost.user.fullname?.firstname || 'Member'}
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+                <div className="min-w-0">
+                  <p className="font-semibold text-sm text-[#111827] truncate">
+                    {topPost.user.fullname?.firstname} {topPost.user.fullname?.lastname}
+                  </p>
+                  <p className="text-xs text-[#5B687D] truncate">
+                    {topPost.user.role || 'Community Member'}
+                  </p>
+                </div>
+              </div>
+
+              <p className="text-xs text-[#475569] leading-relaxed line-clamp-3">
+                &ldquo;{topPost.content}&rdquo;
+              </p>
+
+              <Link to={`/profile/${topPost.user._id}`} className="btn btn-primary w-full text-xs">
+                <span>View {topPost.user.fullname?.firstname}&apos;s profile</span>
+                <ArrowUpRight size={14} />
+              </Link>
             </div>
-            <p className="text-xs text-[#A4B0C6] leading-relaxed">
-              Every session is 100% mutual. Zero subscriptions, zero tutor invoices, and zero corporate recruitment spam.
+          )}
+
+          {/* Honor Code */}
+          <div className="ui-card p-5 space-y-2">
+            <div className="flex items-center gap-2 text-sm font-semibold text-[#111827]">
+              <ShieldCheck size={16} className="text-[#047857]" />
+              <span>Reciprocal Honor Code</span>
+            </div>
+            <p className="text-xs text-[#475569] leading-relaxed">
+              Every exchange is 100% mutual. Zero subscriptions, zero tutoring invoices, and zero recruitment spam.
             </p>
           </div>
-
         </aside>
       </div>
 
-      {/* Upload Modal: z-index overlay (200), modal (300) per DESIGN.md */}
+      {/* Upload Modal */}
       {isUploadModalOpen && (
-        <div className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
-          <div className="z-[300] ui-card w-full max-w-lg bg-[#283144] overflow-hidden shadow-2xl border border-[rgba(255,255,255,0.15)] rounded-2xl">
-            <div className="p-5 border-b border-[rgba(255,255,255,0.1)] flex items-center justify-between bg-[#202738]">
-              <div>
-                <span className="tag-chip text-[10px] mb-1 inline-block">Share Milestone</span>
-                <h2 className="heading-h2 text-lg text-[#F7F8FC]">Publish Project Showcase</h2>
-              </div>
+        <div
+          className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-[#0C111B]/60 backdrop-blur-xs"
+          onClick={() => setIsUploadModalOpen(false)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="upload-modal-title"
+            onClick={(e) => e.stopPropagation()}
+            className="z-[300] ui-card w-full max-w-lg overflow-hidden shadow-2xl"
+          >
+            <div className="p-5 border-b border-[#E2E8F0] flex items-center justify-between bg-[#F6F7F9]">
+              <h2 id="upload-modal-title" className="heading-h2 text-[#111827]">Publish project showcase</h2>
               <button
+                type="button"
                 onClick={() => setIsUploadModalOpen(false)}
-                className="p-1.5 rounded-xl hover:bg-[#171D2B] text-[#A4B0C6] hover:text-[#F7F8FC] transition-colors"
+                className="p-2 rounded-lg hover:bg-[#EEF1F6] text-[#475569] hover:text-[#111827] cursor-pointer"
+                aria-label="Close"
               >
                 <X size={18} />
               </button>
@@ -689,47 +682,53 @@ const Feed = () => {
 
             <form onSubmit={handleCreatePost} className="p-6 space-y-5">
               <div className="input-group">
-                <label className="input-label">
-                  Demo Notes & Milestone Summary
+                <label htmlFor="showcase-notes" className="input-label">
+                  Demo notes & milestone summary
                 </label>
                 <textarea
+                  id="showcase-notes"
                   value={newPostContent}
                   onChange={(e) => setNewPostContent(e.target.value)}
-                  placeholder="Detail what skills you swapped, what you built or practiced, and key takeaways for the community..."
-                  className="input-field resize-none h-28 rounded-xl"
+                  placeholder="Share what skills you swapped, what you built or practiced, and key takeaways..."
+                  className="input-field resize-none h-28"
                   required
                 />
               </div>
 
               <div className="input-group">
-                <label className="input-label">
-                  Media Attachment (Screenshot or Demo Clip)
+                <label htmlFor="showcase-media" className="input-label">
+                  Media attachment (screenshot or clip)
                 </label>
                 {!previewUrl ? (
-                  <label className="border-2 border-dashed border-[rgba(255,255,255,0.15)] hover:border-[#2B3F74] rounded-2xl p-8 flex flex-col items-center justify-center gap-2 bg-[#202738] hover:bg-[#202738]/80 cursor-pointer transition-colors">
+                  <label
+                    htmlFor="showcase-media"
+                    className="border-2 border-dashed border-[#CBD5E1] hover:border-[#1D4ED8] rounded-xl p-8 flex flex-col items-center justify-center gap-2 bg-[#F6F7F9] hover:bg-[#EFF4FF]/50 cursor-pointer transition-colors"
+                  >
                     <input
+                      id="showcase-media"
                       type="file"
                       onChange={handleFileChange}
                       accept="image/*,video/*"
                       className="hidden"
                     />
-                    <div className="w-10 h-10 rounded-xl bg-[#171D2B] flex items-center justify-center text-[#FFEEA8]">
+                    <div className="w-10 h-10 rounded-lg bg-white border border-[#E2E8F0] flex items-center justify-center text-[#1D4ED8]">
                       <ImageIcon size={20} />
                     </div>
-                    <p className="text-xs font-semibold text-[#F7F8FC]">Upload screenshot or video clip</p>
-                    <p className="font-mono text-[10px] text-[#71809B]">PNG, JPG, MP4 up to 10MB</p>
+                    <p className="text-sm font-medium text-[#111827]">Upload screenshot or video clip</p>
+                    <p className="text-xs text-[#5B687D]">PNG, JPG, MP4 up to 10MB</p>
                   </label>
                 ) : (
-                  <div className="relative rounded-2xl overflow-hidden aspect-video bg-[#171D2B] group border border-[rgba(255,255,255,0.12)]">
+                  <div className="relative rounded-xl overflow-hidden aspect-video bg-[#111827] border border-[#E2E8F0]">
                     {selectedFile.type?.startsWith('video') ? (
                       <video src={previewUrl} className="w-full h-full object-contain" />
                     ) : (
-                      <img src={previewUrl} alt="Preview" className="w-full h-full object-cover" />
+                      <img src={previewUrl} alt="Upload preview" className="w-full h-full object-cover" />
                     )}
                     <button
                       type="button"
                       onClick={() => { setSelectedFile(null); setPreviewUrl(null); }}
-                      className="absolute top-2 right-2 p-1.5 bg-[#121722]/90 text-[#F7F8FC] rounded-xl hover:bg-[#121722] transition-colors"
+                      className="absolute top-2 right-2 p-1.5 bg-[#111827]/85 text-white rounded-lg hover:bg-[#111827] cursor-pointer"
+                      aria-label="Remove attachment"
                     >
                       <X size={14} />
                     </button>
@@ -740,12 +739,12 @@ const Feed = () => {
               <button
                 type="submit"
                 disabled={uploading || !newPostContent || !selectedFile}
-                className="btn btn-primary w-full py-2.5 rounded-xl flex items-center justify-center gap-2 text-xs font-semibold disabled:opacity-40"
+                className="btn btn-primary w-full"
               >
                 {uploading ? 'Publishing...' : (
                   <>
-                    <Send size={14} />
-                    <span>Publish Showcase</span>
+                    <Send size={15} />
+                    <span>Publish showcase</span>
                   </>
                 )}
               </button>

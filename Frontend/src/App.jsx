@@ -18,26 +18,26 @@ const UserProfile = lazy(() => import('./pages/UserProfile'));
 const PrivacyPolicy = lazy(() => import('./pages/PrivacyPolicy'));
 
 const PageLoader = () => (
-  <div className="max-w-[1280px] mx-auto px-6 py-16 space-y-6">
-    <div className="h-8 w-56 skeleton-shimmer rounded-xl" />
+  <div className="max-w-[1280px] mx-auto px-4 sm:px-6 py-14 space-y-6">
+    <div className="h-8 w-56 skeleton-shimmer" />
     <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-      <div className="h-44 skeleton-shimmer rounded-2xl" />
-      <div className="h-44 skeleton-shimmer rounded-2xl" />
-      <div className="h-44 skeleton-shimmer rounded-2xl" />
+      <div className="h-44 skeleton-shimmer rounded-xl" />
+      <div className="h-44 skeleton-shimmer rounded-xl" />
+      <div className="h-44 skeleton-shimmer rounded-xl" />
     </div>
   </div>
 );
 
 const NotFound = () => (
-  <div className="max-w-[1280px] mx-auto px-6 py-24 text-center">
-    <div className="ui-card max-w-md mx-auto p-8 bg-[#283144] border border-[rgba(255,255,255,0.12)] rounded-2xl space-y-4">
-      <span className="tag-chip text-xs">404 • PAGE NOT FOUND</span>
-      <h1 className="heading-h1 text-2xl text-[#F7F8FC]">Route Does Not Exist</h1>
-      <p className="body-md text-xs text-[#A4B0C6]">
-        The page you requested could not be found on SkillSwap.
+  <div className="max-w-[1280px] mx-auto px-4 sm:px-6 py-24 text-center">
+    <div className="ui-card max-w-md mx-auto p-8 space-y-4">
+      <p className="font-mono text-sm font-semibold text-[#5B687D] tabular-nums">404</p>
+      <h1 className="heading-h1 text-2xl text-[#111827]">Page not found</h1>
+      <p className="text-sm text-[#475569]">
+        The page you requested does not exist or may have moved.
       </p>
-      <Link to="/" className="btn btn-primary text-xs py-2.5 px-5 rounded-xl inline-flex">
-        Return Home
+      <Link to="/" className="btn btn-primary inline-flex">
+        Return home
       </Link>
     </div>
   </div>
@@ -95,25 +95,24 @@ function App() {
         containerStyle={{ zIndex: 500 }}
         toastOptions={{
           style: {
-            background: '#283144',
-            color: '#F7F8FC',
-            border: '1px solid rgba(43, 63, 116, 0.4)',
-            borderRadius: '12px',
-            fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+            background: '#FFFFFF',
+            color: '#111827',
+            border: '1px solid #E2E8F0',
+            borderRadius: '10px',
+            fontFamily: "'Figtree', ui-sans-serif, system-ui, sans-serif",
             fontSize: '0.875rem',
-            letterSpacing: '-0.01em',
-            boxShadow: '0 4px 18px rgba(0, 0, 0, 0.25)',
+            boxShadow: '0 8px 24px rgba(15, 23, 42, 0.12)',
           },
           success: {
             iconTheme: {
-              primary: '#FFEEA8',
-              secondary: '#202738',
+              primary: '#047857',
+              secondary: '#FFFFFF',
             },
           },
           error: {
             iconTheme: {
-              primary: '#D72E2B',
-              secondary: '#202738',
+              primary: '#DC2626',
+              secondary: '#FFFFFF',
             },
           },
         }}

@@ -1,15 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { 
-  Search, 
-  LayoutDashboard, 
-  MessageSquare, 
-  User, 
-  Menu, 
-  X, 
-  LogOut, 
-  ChevronRight, 
-  Layers, 
+import {
+  Search,
+  LayoutDashboard,
+  MessageSquare,
+  User,
+  Menu,
+  X,
+  LogOut,
+  ChevronRight,
+  Layers,
   ArrowLeftRight,
   BookOpen
 } from 'lucide-react';
@@ -25,13 +25,28 @@ const Navbar = () => {
     setMobileMenuOpen(false);
   }, [location.pathname]);
 
-  const navLinks = [
-    { name: 'Marketplace', path: '/marketplace', icon: <Search size={15} /> },
-    { name: 'Showcases', path: '/feed', icon: <Layers size={15} /> },
-    { name: 'Dashboard', path: '/dashboard', icon: <LayoutDashboard size={15} /> },
-    { name: 'Messages', path: '/messages', icon: <MessageSquare size={15} /> },
-    { name: 'Docs', path: '/docs', icon: <BookOpen size={15} /> },
-  ];
+  useEffect(() => {
+    if (!mobileMenuOpen) return undefined;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setMobileMenuOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [mobileMenuOpen]);
+
+  const navLinks = user
+    ? [
+        { name: 'Marketplace', path: '/marketplace', icon: <Search size={15} /> },
+        { name: 'Showcases', path: '/feed', icon: <Layers size={15} /> },
+        { name: 'Dashboard', path: '/dashboard', icon: <LayoutDashboard size={15} /> },
+        { name: 'Messages', path: '/messages', icon: <MessageSquare size={15} /> },
+        { name: 'How it Works', path: '/docs', icon: <BookOpen size={15} /> },
+      ]
+    : [
+        { name: 'Marketplace', path: '/marketplace', icon: <Search size={15} /> },
+        { name: 'Showcases', path: '/feed', icon: <Layers size={15} /> },
+        { name: 'How it Works', path: '/docs', icon: <BookOpen size={15} /> },
+      ];
 
   const isActive = (path) => {
     if (path === '/profile') {
@@ -47,42 +62,34 @@ const Navbar = () => {
   };
 
   return (
-    <header className="sticky top-0 z-[100] w-full bg-[#202738]/95 backdrop-blur-md border-b border-[rgba(255,255,255,0.12)] transition-colors">
-      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-        
+    <header className="sticky top-0 z-[100] w-full bg-white/95 backdrop-blur-md border-b border-[#E2E8F0]">
+      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
         {/* Brand */}
-        <Link to="/" className="flex items-center gap-2.5 sm:gap-3 group shrink-0">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-[#2B3F74] to-[#4A6EC9] text-white flex items-center justify-center font-bold shadow-md shadow-[#2B3F74]/25 transition-transform group-hover:scale-105">
-            <ArrowLeftRight size={17} strokeWidth={2.5} />
+        <Link to="/" className="flex items-center gap-2.5 group shrink-0 rounded-lg">
+          <div className="w-8 h-8 rounded-lg bg-[#1D4ED8] text-white flex items-center justify-center transition-colors group-hover:bg-[#1E40AF]">
+            <ArrowLeftRight size={16} strokeWidth={2.4} />
           </div>
-          <div className="flex items-center gap-2">
-            <span className="font-bold text-base sm:text-lg tracking-[-0.025em] text-[#F7F8FC]">
-              SKILL<span className="text-[#FFEEA8]">SWAP</span>
-            </span>
-            <span className="hidden sm:inline-block font-mono text-[10px] uppercase px-2 py-0.5 rounded-full bg-[rgba(255,238,168,0.12)] border border-[rgba(255,238,168,0.3)] text-[#FFEEA8]">
-              PROTO
-            </span>
-          </div>
+          <span className="font-display font-bold text-lg tracking-[-0.02em] text-[#111827]">
+            Skill<span className="text-[#1D4ED8]">Swap</span>
+          </span>
         </Link>
 
         {/* Desktop Nav Links */}
-        <nav className="hidden md:flex items-center gap-1.5">
+        <nav aria-label="Primary Navigation" className="hidden md:flex items-center gap-1">
           {navLinks.map((link) => {
             const active = isActive(link.path);
             return (
               <Link
                 key={link.name}
                 to={link.path}
-                className={`relative flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-sm tracking-[-0.01em] transition-all duration-150 ${
+                aria-current={active ? 'page' : undefined}
+                className={`flex items-center gap-2 px-3 py-2 rounded-lg text-sm transition-colors ${
                   active
-                    ? 'font-medium text-[#F7F8FC] bg-[#283144] border border-[rgba(43,63,116,0.5)] shadow-xs'
-                    : 'font-normal text-[#A4B0C6] hover:text-[#F7F8FC] hover:bg-[#283144]/50'
+                    ? 'font-semibold text-[#111827] bg-[#EEF1F6]'
+                    : 'font-medium text-[#475569] hover:text-[#111827] hover:bg-[#F6F7F9]'
                 }`}
               >
-                {active && (
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#FFEEA8]" />
-                )}
-                {link.icon}
+                <span className={active ? 'text-[#1D4ED8]' : 'text-[#5B687D]'}>{link.icon}</span>
                 <span>{link.name}</span>
               </Link>
             );
@@ -90,82 +97,85 @@ const Navbar = () => {
         </nav>
 
         {/* Auth Actions */}
-        <div className="flex items-center gap-2 sm:gap-3">
+        <div className="flex items-center gap-2">
           {user ? (
             <div className="flex items-center gap-2">
-              <Link 
-                to="/profile" 
-                className={`flex items-center gap-2 sm:gap-2.5 px-2.5 sm:px-3 py-1.5 rounded-xl border transition-all duration-150 ${
+              <Link
+                to="/profile"
+                className={`flex items-center gap-2 px-2.5 py-1.5 rounded-lg border transition-colors ${
                   isActive('/profile')
-                    ? 'bg-[#283144] border-[#2B3F74] text-[#F7F8FC]'
-                    : 'bg-[#283144]/80 border-[rgba(255,255,255,0.12)] hover:border-[rgba(43,63,116,0.4)] text-[#F7F8FC]'
+                    ? 'bg-[#EFF4FF] border-[#BFDBFE] text-[#111827]'
+                    : 'bg-white border-[#E2E8F0] hover:border-[#CBD5E1] text-[#111827]'
                 }`}
-                title="View Profile"
+                title="View profile"
               >
-                <div className="w-6 h-6 rounded-full bg-[#2B3F74] text-white font-mono font-bold text-xs flex items-center justify-center shrink-0 shadow-xs">
+                <div className="w-7 h-7 rounded-full bg-[#1D4ED8] text-white font-semibold text-xs flex items-center justify-center shrink-0">
                   {user.fullname?.firstname?.[0] || 'U'}
                 </div>
                 <div className="hidden sm:flex flex-col text-left leading-tight">
-                  <span className="text-xs font-medium text-[#F7F8FC] truncate max-w-[110px]">
+                  <span className="text-xs font-semibold text-[#111827] truncate max-w-[110px]">
                     {user.fullname?.firstname}
                   </span>
-                  <span className="font-mono text-[9px] text-[#A4B0C6]">
+                  <span className="text-[11px] text-[#5B687D] truncate max-w-[110px]">
                     {user.role || 'Member'}
                   </span>
                 </div>
               </Link>
 
               <button
+                type="button"
                 onClick={handleLogout}
-                className="hidden md:inline-flex p-2 rounded-lg text-[#A4B0C6] hover:text-[#D72E2B] hover:bg-[rgba(215,46,43,0.1)] transition-colors duration-150"
-                title="Log Out"
-                aria-label="Log Out"
+                className="hidden md:inline-flex items-center justify-center w-10 h-10 rounded-lg text-[#475569] hover:text-[#B91C1C] hover:bg-[#FEF2F2] transition-colors cursor-pointer"
+                title="Log out"
+                aria-label="Log out"
               >
-                <LogOut size={16} />
+                <LogOut size={17} />
               </button>
             </div>
           ) : (
             <div className="flex items-center gap-2">
-              <Link to="/login" className="btn btn-secondary text-xs py-2 px-3.5 hidden sm:inline-flex">
-                Log In
+              <Link to="/login" className="btn btn-ghost text-sm px-3.5 hidden sm:inline-flex">
+                Log in
               </Link>
-              <Link to="/login" className="btn btn-cta text-xs py-1.5 px-3 sm:py-2 sm:px-4">
-                Get Started
+              <Link to="/login" className="btn btn-primary text-sm px-4">
+                Get started
               </Link>
             </div>
           )}
 
           {/* Mobile Menu Toggle */}
           <button
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="md:hidden p-2 rounded-lg text-[#F7F8FC] hover:bg-[#283144] transition-colors min-w-[36px] min-h-[36px] flex items-center justify-center"
-            aria-label="Toggle menu"
+            type="button"
+            onClick={() => setMobileMenuOpen((prev) => !prev)}
+            className="md:hidden rounded-lg text-[#111827] hover:bg-[#EEF1F6] transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center cursor-pointer"
+            aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={mobileMenuOpen}
           >
             {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
           </button>
         </div>
       </div>
 
-      {/* Mobile Collapse Menu below 768px */}
+      {/* Mobile Drawer */}
       {mobileMenuOpen && (
-        <div className="md:hidden border-t border-[rgba(255,255,255,0.12)] bg-[#283144] p-4 space-y-2.5 shadow-2xl animate-in fade-in duration-150">
+        <div className="md:hidden border-t border-[#E2E8F0] bg-white p-4 space-y-3 shadow-lg">
           {user && (
-            <div className="p-3 bg-[#202738] border border-[rgba(255,255,255,0.08)] rounded-xl mb-3 flex items-center justify-between">
+            <div className="p-3 bg-[#F6F7F9] rounded-xl flex items-center justify-between gap-3">
               <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-9 h-9 rounded-full bg-[#2B3F74] text-white font-mono font-bold text-xs flex items-center justify-center shrink-0 shadow-sm">
+                <div className="w-9 h-9 rounded-full bg-[#1D4ED8] text-white font-semibold text-sm flex items-center justify-center shrink-0">
                   {user.fullname?.firstname?.[0] || 'U'}
                 </div>
                 <div className="min-w-0">
-                  <p className="text-xs font-bold text-[#F7F8FC] truncate">
+                  <p className="text-sm font-semibold text-[#111827] truncate">
                     {user.fullname?.firstname} {user.fullname?.lastname}
                   </p>
-                  <p className="font-mono text-[10px] text-[#A4B0C6] truncate">
+                  <p className="text-xs text-[#5B687D] truncate">
                     {user.role || 'Member'}
                   </p>
                 </div>
               </div>
-              <span className="shrink-0 font-mono text-[10px] px-2.5 py-0.5 rounded-full bg-[rgba(255,238,168,0.12)] border border-[rgba(255,238,168,0.3)] text-[#FFEEA8] font-semibold">
-                {user.credits ?? 3} Credits
+              <span className="shrink-0 tag-teach tabular-nums font-semibold">
+                {user.credits ?? 3} credits
               </span>
             </div>
           )}
@@ -177,62 +187,59 @@ const Navbar = () => {
                 <Link
                   key={link.name}
                   to={link.path}
-                  className={`flex items-center justify-between px-3.5 py-3 rounded-xl text-sm tracking-[-0.01em] min-h-[44px] transition-colors ${
-                    active 
-                      ? 'bg-[#202738] text-[#F7F8FC] font-medium border border-[rgba(43,63,116,0.5)]' 
-                      : 'text-[#A4B0C6] hover:text-[#F7F8FC] hover:bg-[#202738]/60'
+                  aria-current={active ? 'page' : undefined}
+                  className={`flex items-center justify-between px-3.5 py-2.5 rounded-lg text-sm min-h-[44px] transition-colors ${
+                    active
+                      ? 'bg-[#EFF4FF] text-[#1E40AF] font-semibold'
+                      : 'text-[#475569] hover:text-[#111827] hover:bg-[#F6F7F9]'
                   }`}
                 >
                   <div className="flex items-center gap-3">
-                    <span className={active ? 'text-[#FFEEA8]' : 'text-[#71809B]'}>{link.icon}</span>
+                    <span className={active ? 'text-[#1D4ED8]' : 'text-[#5B687D]'}>{link.icon}</span>
                     <span>{link.name}</span>
                   </div>
-                  <ChevronRight size={14} className="text-[#71809B]" />
+                  <ChevronRight size={15} className="text-[#5B687D]" />
                 </Link>
               );
             })}
-            
+
             {user && (
               <Link
                 to="/profile"
-                className={`flex items-center justify-between px-3.5 py-3 rounded-xl text-sm tracking-[-0.01em] min-h-[44px] transition-colors ${
+                aria-current={isActive('/profile') ? 'page' : undefined}
+                className={`flex items-center justify-between px-3.5 py-2.5 rounded-lg text-sm min-h-[44px] transition-colors ${
                   isActive('/profile')
-                    ? 'bg-[#202738] text-[#F7F8FC] font-medium border border-[rgba(43,63,116,0.5)]'
-                    : 'text-[#A4B0C6] hover:text-[#F7F8FC] hover:bg-[#202738]/60'
+                    ? 'bg-[#EFF4FF] text-[#1E40AF] font-semibold'
+                    : 'text-[#475569] hover:text-[#111827] hover:bg-[#F6F7F9]'
                 }`}
               >
                 <div className="flex items-center gap-3">
-                  <User size={15} className={isActive('/profile') ? 'text-[#FFEEA8]' : 'text-[#71809B]'} />
+                  <User size={15} className={isActive('/profile') ? 'text-[#1D4ED8]' : 'text-[#5B687D]'} />
                   <span>My Profile</span>
                 </div>
-                <ChevronRight size={14} className="text-[#71809B]" />
+                <ChevronRight size={15} className="text-[#5B687D]" />
               </Link>
             )}
           </div>
 
           {user ? (
-            <div className="pt-2 border-t border-[rgba(255,255,255,0.08)]">
+            <div className="pt-2 border-t border-[#E2E8F0]">
               <button
+                type="button"
                 onClick={handleLogout}
-                className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#202738] hover:bg-[#D72E2B]/15 text-[#A4B0C6] hover:text-[#D72E2B] border border-[rgba(255,255,255,0.08)] hover:border-[rgba(215,46,43,0.3)] text-xs font-mono font-semibold transition-colors"
+                className="w-full btn btn-danger-outline min-h-[44px]"
               >
                 <LogOut size={15} />
-                <span>Log Out</span>
+                <span>Log out</span>
               </button>
             </div>
           ) : (
-            <div className="pt-3 border-t border-[rgba(255,255,255,0.08)] flex flex-col gap-2">
-              <Link
-                to="/login"
-                className="btn btn-secondary text-xs py-2.5 w-full justify-center text-center font-mono rounded-xl"
-              >
-                Log In
+            <div className="pt-3 border-t border-[#E2E8F0] flex flex-col gap-2">
+              <Link to="/login" className="btn btn-secondary w-full min-h-[44px]">
+                Log in
               </Link>
-              <Link
-                to="/login"
-                className="btn btn-cta text-xs py-2.5 w-full justify-center text-center font-mono rounded-xl"
-              >
-                Create Account / Get Started
+              <Link to="/login" className="btn btn-primary w-full min-h-[44px]">
+                Create free account
               </Link>
             </div>
           )}

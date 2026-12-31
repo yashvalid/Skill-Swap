@@ -1,12 +1,13 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { 
-  Search, 
-  Layers, 
-  LayoutDashboard, 
-  MessageSquare, 
-  User, 
-  LogIn 
+import {
+  Search,
+  Layers,
+  LayoutDashboard,
+  MessageSquare,
+  User,
+  LogIn,
+  BookOpen
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
@@ -21,23 +22,25 @@ const MobileBottomNav = () => {
     return location.pathname === path;
   };
 
-  const navItems = [
-    { label: 'Explore', path: '/marketplace', icon: Search },
-    { label: 'Showcases', path: '/feed', icon: Layers },
-    { label: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
-    { label: 'Messages', path: '/messages', icon: MessageSquare },
-    { 
-      label: user ? 'Profile' : 'Sign In', 
-      path: user ? '/profile' : '/login', 
-      icon: user ? User : LogIn,
-      isAvatar: Boolean(user)
-    },
-  ];
+  const navItems = user
+    ? [
+        { label: 'Explore', path: '/marketplace', icon: Search },
+        { label: 'Showcases', path: '/feed', icon: Layers },
+        { label: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
+        { label: 'Messages', path: '/messages', icon: MessageSquare },
+        { label: 'Profile', path: '/profile', icon: User, isAvatar: true },
+      ]
+    : [
+        { label: 'Explore', path: '/marketplace', icon: Search },
+        { label: 'Showcases', path: '/feed', icon: Layers },
+        { label: 'Guide', path: '/docs', icon: BookOpen },
+        { label: 'Sign in', path: '/login', icon: LogIn },
+      ];
 
   return (
-    <nav 
+    <nav
       aria-label="Mobile Navigation"
-      className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#171D2B]/95 backdrop-blur-xl border-t border-[rgba(255,255,255,0.1)] px-2 py-1.5 shadow-[0_-4px_24px_rgba(0,0,0,0.4)]"
+      className="md:hidden fixed bottom-0 left-0 right-0 z-[90] bg-white/95 backdrop-blur-md border-t border-[#E2E8F0] px-2 pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] shadow-[0_-2px_12px_rgba(15,23,42,0.06)]"
     >
       <div className="max-w-md mx-auto flex items-center justify-around">
         {navItems.map((item) => {
@@ -47,29 +50,27 @@ const MobileBottomNav = () => {
             <Link
               key={item.label}
               to={item.path}
-              className={`flex flex-col items-center justify-center py-1 px-2.5 rounded-xl transition-all duration-150 min-w-[56px] min-h-[48px] active:scale-95 ${
+              aria-current={active ? 'page' : undefined}
+              className={`flex flex-col items-center justify-center py-1 px-2.5 rounded-lg transition-colors min-w-[56px] min-h-[48px] ${
                 active
-                  ? 'text-[#FFEEA8] bg-[#283144]/90 shadow-xs'
-                  : 'text-[#A4B0C6] hover:text-[#F7F8FC] hover:bg-[#202738]/50'
+                  ? 'text-[#1D4ED8] bg-[#EFF4FF]'
+                  : 'text-[#5B687D] hover:text-[#111827] hover:bg-[#F6F7F9]'
               }`}
             >
-              <div className="relative flex items-center justify-center">
+              <div className="flex items-center justify-center">
                 {item.isAvatar ? (
-                  <div className={`w-5 h-5 rounded-full flex items-center justify-center font-mono font-bold text-[10px] ${
-                    active ? 'bg-[#FFEEA8] text-[#171D2B]' : 'bg-[#2B3F74] text-white'
-                  }`}>
+                  <div
+                    className={`w-5 h-5 rounded-full flex items-center justify-center font-semibold text-[11px] ${
+                      active ? 'bg-[#1D4ED8] text-white' : 'bg-[#EEF1F6] text-[#111827]'
+                    }`}
+                  >
                     {user?.fullname?.firstname?.[0] || 'U'}
                   </div>
                 ) : (
-                  <Icon size={19} strokeWidth={active ? 2.5 : 2} />
-                )}
-                {active && (
-                  <span className="absolute -top-1 -right-1 w-1.5 h-1.5 rounded-full bg-[#FFEEA8]" />
+                  <Icon size={19} strokeWidth={active ? 2.4 : 2} />
                 )}
               </div>
-              <span className={`text-[10px] font-medium tracking-tight mt-1 leading-none ${
-                active ? 'text-[#FFEEA8] font-bold' : 'text-[#A4B0C6]'
-              }`}>
+              <span className={`text-[11px] mt-1 leading-none ${active ? 'font-semibold' : 'font-medium'}`}>
                 {item.label}
               </span>
             </Link>
