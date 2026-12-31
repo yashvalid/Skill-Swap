@@ -1,25 +1,18 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { 
-  ArrowRight, 
-  ArrowLeftRight, 
-  CheckCircle2, 
-  Video, 
-  Layers, 
-  Calendar, 
-  Code2, 
-  ShieldCheck, 
-  Cpu, 
-  GitBranch, 
-  Activity,
-  ArrowUpRight,
+import {
+  ArrowRight,
+  ArrowLeftRight,
+  CheckCircle2,
+  Video,
   MessageSquare,
-  Bot
+  Bot,
+  Clock
 } from 'lucide-react';
 
 const SKILL_OPTIONS = [
   'Conversational Spanish',
-  'Full-Stack Web (React & Node)',
+  'Full-Stack React & Node',
   'UI/UX & Figma Design',
   'Acoustic Guitar & Music',
   'Video Editing & Motion',
@@ -28,497 +21,463 @@ const SKILL_OPTIONS = [
   'Digital Marketing & SEO'
 ];
 
+const DISCIPLINES = [
+  'Web Development',
+  'Conversational Spanish',
+  'UI/UX Design',
+  'Video & Motion',
+  'Python & ML',
+  'Music Production'
+];
+
 const LandingPage = () => {
   const [mySkill, setMySkill] = useState(SKILL_OPTIONS[0]);
   const [wantSkill, setWantSkill] = useState(SKILL_OPTIONS[1]);
-  const [simulatedSynergy, setSimulatedSynergy] = useState(98);
-
-  const handleSimulate = (teach, learn) => {
-    setMySkill(teach);
-    setWantSkill(learn);
-    const score = 95 + ((teach.length * 7 + learn.length * 13) % 5);
-    setSimulatedSynergy(score);
-  };
 
   return (
-    <div className="max-w-[1280px] mx-auto px-4 sm:px-6 py-8 sm:py-12 md:py-16 overflow-hidden">
-      
-      {/* Hero Section: Split-screen (text left, visual right) per DESIGN.md */}
-      <section className="section-gap">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-          
-          {/* Left Column: Headline and Callouts */}
+    <div className="w-full">
+      {/* Band 1: Hero — Asymmetric Split on Cool Porcelain Canvas */}
+      <section className="max-w-[1280px] mx-auto px-4 sm:px-6 pt-10 pb-16 sm:pt-16 sm:pb-24">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
+          {/* Left Column */}
           <div className="lg:col-span-7 space-y-6 text-left">
-            <div className="inline-flex items-center gap-2 tag-chip">
-              <span className="w-2 h-2 rounded-full bg-[#FFEEA8]" />
-              <span>DIRECT PEER LEARNING</span>
-            </div>
-
-            <h1 className="display-hero text-[#F7F8FC]">
-              SWAP SKILLS 1-ON-1.<br />
-              <span className="text-[#FFEEA8]">ZERO FEES.</span> <span className="text-[#D72E2B]">REAL SKILLS.</span>
+            <h1 className="display-hero text-[#111827]">
+              Trade what you know for what you want to learn.
             </h1>
 
-            <p className="body-md text-base sm:text-lg text-[#A4B0C6]">
-              SkillSwap connects developers, language speakers, designers, musicians, and creators to trade 1-on-1 mentorship. Trade code with design, Spanish with Python, or music production with digital marketing.
+            <p className="text-base sm:text-lg text-[#475569] leading-relaxed prose-measure">
+              SkillSwap pairs developers, designers, language speakers, and musicians for structured 1-on-1 mentorship. Teach an hour of your craft, learn an hour of theirs — zero fees, zero subscriptions.
             </p>
 
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 pt-2">
-              <Link to="/marketplace" className="btn btn-cta text-sm px-6 py-3 group justify-center text-center">
-                <span>Enter Marketplace</span>
-                <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
+              <Link to="/marketplace" className="btn btn-primary px-6 py-3 text-sm sm:text-base">
+                <span>Browse mentors</span>
+                <ArrowRight size={17} />
               </Link>
-              <Link to="/docs" className="btn btn-secondary text-sm px-5 py-3 justify-center text-center">
-                How it Works
+              <Link to="/docs" className="btn btn-secondary px-5 py-3 text-sm sm:text-base">
+                How it works
               </Link>
             </div>
 
-            {/* Indexed technical tracks */}
+            {/* Discipline Quick Links */}
             <div className="pt-4 flex flex-wrap items-center gap-2">
-              <span className="font-mono text-xs text-[#71809B] uppercase">
-                Active Tracks:
+              <span className="text-xs font-medium text-[#5B687D] mr-1">
+                Popular tracks:
               </span>
-              {['WEB DEVELOPMENT', 'CONVERSATIONAL SPANISH', 'UI/UX DESIGN', 'VIDEO & MOTION', 'PYTHON & ML', 'MUSIC PRODUCTION'].map((track) => (
-                <span key={track} className="tag-chip text-[11px]">
+              {DISCIPLINES.map((track) => (
+                <Link
+                  key={track}
+                  to="/marketplace"
+                  className="text-xs font-medium text-[#475569] bg-white border border-[#E2E8F0] hover:border-[#BFDBFE] hover:text-[#1E40AF] px-2.5 py-1 rounded-full transition-colors"
+                >
                   {track}
-                </span>
+                </Link>
               ))}
             </div>
           </div>
 
-          {/* Right Column: Visual 2D Poster Card on Solid Surface */}
-          <div className="lg:col-span-5 flex justify-center">
-            <div className="w-full max-w-md ui-card p-6 bg-[#283144] rounded-2xl border border-[rgba(255,255,255,0.12)] relative shadow-xl">
-              
-              {/* Card Header */}
-              <div className="flex items-center justify-between pb-4 border-b border-[rgba(255,255,255,0.1)] mb-5">
-                <div className="flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-[#FFEEA8]" />
-                  <span className="font-mono text-xs font-semibold tracking-wide text-[#F7F8FC]">
-                    ACTIVE EXCHANGE PAIR
+          {/* Right Column: Bilateral Exchange Contract Specimen (Independent of Simulator) */}
+          <div className="lg:col-span-5 flex justify-center lg:justify-end">
+            <div className="w-full max-w-md ui-card overflow-hidden">
+              <div className="px-5 py-3.5 bg-[#F6F7F9] border-b border-[#E2E8F0] flex items-center justify-between">
+                <span className="text-xs font-semibold text-[#111827]">
+                  Active Bilateral Pair
+                </span>
+                <span className="text-xs text-[#5B687D]">
+                  Sample exchange
+                </span>
+              </div>
+
+              <div className="p-5 space-y-4">
+                {/* Partner A — Teach side (Cobalt) */}
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-10 h-10 rounded-full bg-[#1D4ED8] text-white font-semibold text-sm flex items-center justify-center shrink-0">
+                      SL
+                    </div>
+                    <div className="min-w-0">
+                      <p className="font-semibold text-sm text-[#111827] truncate">Sarah Lin</p>
+                      <p className="text-xs text-[#5B687D] truncate">UI/UX Designer</p>
+                    </div>
+                  </div>
+                  <span className="tag-teach shrink-0">
+                    Teaches Figma Systems
                   </span>
                 </div>
-                <span className="font-mono text-[11px] bg-[#171D2B] border border-[rgba(255,238,168,0.3)] text-[#FFEEA8] px-2.5 py-0.5 rounded-full font-medium">
-                  {simulatedSynergy}% COMPATIBLE
-                </span>
-              </div>
 
-              {/* Partner A */}
-              <div className="p-3.5 bg-[#202738] border border-[rgba(255,255,255,0.08)] rounded-xl mb-3 flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-full bg-[#2B3F74] text-white font-mono font-bold flex items-center justify-center text-sm">
-                    SL
+                {/* Reciprocal Connector Hairline */}
+                <div className="flex items-center gap-3 py-0.5">
+                  <div className="h-px flex-1 bg-[#E2E8F0]" />
+                  <div className="w-8 h-8 rounded-full bg-[#EEF1F6] text-[#111827] flex items-center justify-center shrink-0">
+                    <ArrowLeftRight size={14} strokeWidth={2.2} />
                   </div>
-                  <div>
-                    <p className="font-semibold text-sm text-[#F7F8FC]">Sarah Lin</p>
-                    <p className="text-xs text-[#A4B0C6]">UI/UX Designer</p>
+                  <div className="h-px flex-1 bg-[#E2E8F0]" />
+                </div>
+
+                {/* Partner B — Learn/Reciprocal side (Pine) */}
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-10 h-10 rounded-full bg-[#0F766E] text-white font-semibold text-sm flex items-center justify-center shrink-0">
+                      MT
+                    </div>
+                    <div className="min-w-0">
+                      <p className="font-semibold text-sm text-[#111827] truncate">Marcus Thorne</p>
+                      <p className="text-xs text-[#5B687D] truncate">Language Coach</p>
+                    </div>
+                  </div>
+                  <span className="tag-learn shrink-0">
+                    Teaches Spanish
+                  </span>
+                </div>
+
+                {/* Progress Strip */}
+                <div className="pt-4 border-t border-[#E2E8F0] space-y-2.5">
+                  <div className="flex justify-between items-center text-xs">
+                    <span className="text-[#5B687D]">4-week plan · 45 min weekly</span>
+                    <span className="font-mono font-semibold text-[#111827] tabular-nums">Week 3 / 4</span>
+                  </div>
+                  <div className="w-full h-2 rounded-full bg-[#EEF1F6] overflow-hidden flex">
+                    <div className="h-full bg-[#1D4ED8] w-3/8" />
+                    <div className="h-full bg-[#0F766E] w-3/8" />
+                  </div>
+                  <div className="flex items-center justify-between text-xs pt-0.5">
+                    <span className="text-[#475569]">Session 3 milestone logged</span>
+                    <span className="inline-flex items-center gap-1 font-medium text-[#047857]">
+                      <CheckCircle2 size={13} /> Verified
+                    </span>
                   </div>
                 </div>
-                <span className="tag-chip text-[10px]">
-                  Teaches Figma Design
-                </span>
               </div>
-
-              {/* Swap Direction Icon */}
-              <div className="flex items-center justify-center my-2">
-                <div className="w-8 h-8 rounded-xl bg-[#D72E2B] text-white flex items-center justify-center shadow-md">
-                  <ArrowLeftRight size={15} strokeWidth={2.5} />
-                </div>
-              </div>
-
-              {/* Partner B */}
-              <div className="p-3.5 bg-[#202738] border border-[rgba(255,255,255,0.08)] rounded-xl mb-5 flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-full bg-[#283144] text-[#FFEEA8] border border-[rgba(255,238,168,0.3)] font-mono font-bold flex items-center justify-center text-sm">
-                    MT
-                  </div>
-                  <div>
-                    <p className="font-semibold text-sm text-[#F7F8FC]">Marcus Thorne</p>
-                    <p className="text-xs text-[#A4B0C6]">Language Coach</p>
-                  </div>
-                </div>
-                <span className="tag-chip-purple text-[10px]">
-                  Teaches Spanish Practice
-                </span>
-              </div>
-
-              {/* Progress Track */}
-              <div className="p-4 bg-[#171D2B] border border-[rgba(255,255,255,0.08)] rounded-xl space-y-2.5">
-                <div className="flex justify-between items-center text-xs font-mono">
-                  <span className="text-[#A4B0C6]">Swap Progress</span>
-                  <span className="text-[#F7F8FC] font-semibold">Week 3 of 4</span>
-                </div>
-                <div className="w-full h-2 rounded-full bg-[#202738] overflow-hidden">
-                  <div className="h-full bg-[#2B3F74] w-3/4" />
-                </div>
-                <div className="flex items-center justify-between text-[11px] text-[#A4B0C6] pt-1">
-                  <span>Goal: 45-min Practice Completed</span>
-                  <span className="font-mono text-[#FFEEA8] font-medium">VERIFIED</span>
-                </div>
-              </div>
-
             </div>
           </div>
-
         </div>
       </section>
 
-      {/* Interactive Reciprocal Synergy Simulator */}
-      <section className="section-gap ui-card p-6 sm:p-10 bg-[#283144] border border-[rgba(255,255,255,0.12)] rounded-3xl">
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 pb-4 border-b border-[rgba(255,255,255,0.1)]">
-          <div>
-            <span className="font-mono text-xs text-[#FFEEA8] uppercase tracking-wider block mb-1">
-              Interactive Match Preview
-            </span>
-            <h2 className="heading-h2 text-[#F7F8FC]">
-              FIND YOUR SKILL MATCH
+      {/* Band 2: Full-Bleed Architectural Studio Ink Band — Interactive Preview */}
+      <section className="w-full bg-[#111827] text-[#F8FAFC] py-16 sm:py-20">
+        <div className="max-w-[1280px] mx-auto px-4 sm:px-6">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10 pb-6 border-b border-[rgba(248,250,252,0.14)]">
+            <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-[-0.025em] text-[#F8FAFC]">
+              Preview a skill swap
             </h2>
+            <p className="text-sm text-[#A8B5C9] max-w-md">
+              Pick what you can teach and what you want to learn to see how a bilateral 4-week session cadence is structured.
+            </p>
           </div>
-          <p className="text-xs sm:text-sm text-[#A4B0C6] max-w-sm mt-3 md:mt-0 font-normal">
-            Select what you can teach and what you want to learn. See how easily you can match with peers.
-          </p>
-        </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
-          
-          {/* Skill Selectors */}
-          <div className="md:col-span-7 space-y-5">
-            <div>
-              <label className="font-mono text-xs text-[#A4B0C6] block mb-2 uppercase">
-                I Can Teach (My Skill)
-              </label>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                {SKILL_OPTIONS.map((skill) => (
-                  <button
-                    key={skill}
-                    onClick={() => handleSimulate(skill, wantSkill)}
-                    className={`text-[11px] sm:text-xs p-2.5 sm:p-3 rounded-xl border text-left font-medium leading-snug transition-colors duration-150 ${
-                      mySkill === skill
-                        ? 'bg-[#2B3F74] text-white border-[#2B3F74] font-bold shadow-sm'
-                        : 'bg-[#202738] text-[#F7F8FC] border-[rgba(255,255,255,0.1)] hover:border-[#2B3F74]'
-                    }`}
-                  >
-                    {skill}
-                  </button>
-                ))}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            {/* Skill Selectors */}
+            <div className="lg:col-span-7 space-y-6">
+              <div>
+                <p className="text-xs font-semibold text-[#60A5FA] mb-2.5">
+                  I can teach
+                </p>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  {SKILL_OPTIONS.map((skill) => {
+                    const selected = mySkill === skill;
+                    return (
+                      <button
+                        key={skill}
+                        type="button"
+                        onClick={() => setMySkill(skill)}
+                        className={`text-xs p-3 rounded-lg border text-left font-medium leading-snug transition-colors cursor-pointer ${
+                          selected
+                            ? 'bg-[#1D4ED8] text-white border-[#60A5FA]'
+                            : 'bg-[#1B2436] text-[#F8FAFC] border-[rgba(248,250,252,0.12)] hover:border-[#60A5FA]'
+                        }`}
+                      >
+                        {skill}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div>
+                <p className="text-xs font-semibold text-[#2DD4BF] mb-2.5">
+                  I want to learn
+                </p>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  {SKILL_OPTIONS.map((skill) => {
+                    const selected = wantSkill === skill;
+                    return (
+                      <button
+                        key={skill}
+                        type="button"
+                        onClick={() => setWantSkill(skill)}
+                        className={`text-xs p-3 rounded-lg border text-left font-medium leading-snug transition-colors cursor-pointer ${
+                          selected
+                            ? 'bg-[#0F766E] text-white border-[#2DD4BF]'
+                            : 'bg-[#1B2436] text-[#F8FAFC] border-[rgba(248,250,252,0.12)] hover:border-[#2DD4BF]'
+                        }`}
+                      >
+                        {skill}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
             </div>
 
-            <div>
-              <label className="font-mono text-xs text-[#A4B0C6] block mb-2 uppercase">
-                I Want To Learn (Target Skill)
-              </label>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                {SKILL_OPTIONS.map((skill) => (
-                  <button
-                    key={skill}
-                    onClick={() => handleSimulate(mySkill, skill)}
-                    className={`text-[11px] sm:text-xs p-2.5 sm:p-3 rounded-xl border text-left font-medium leading-snug transition-colors duration-150 ${
-                      wantSkill === skill
-                        ? 'bg-[#171D2B] text-[#FFEEA8] border-[#FFEEA8] font-bold shadow-sm ring-1 ring-[#FFEEA8]'
-                        : 'bg-[#202738] text-[#F7F8FC] border-[rgba(255,255,255,0.1)] hover:border-[#FFEEA8]'
-                    }`}
-                  >
-                    {skill}
-                  </button>
-                ))}
+            {/* Exchange Cadence Summary */}
+            <div className="lg:col-span-5 bg-[#1B2436] border border-[rgba(248,250,252,0.14)] rounded-xl p-6 space-y-5">
+              <div className="flex items-center justify-between gap-2 pb-4 border-b border-[rgba(248,250,252,0.12)]">
+                <span className="text-sm font-semibold text-[#F8FAFC]">Exchange Structure</span>
+                <span className="font-mono text-xs text-[#A8B5C9] tabular-nums">45 min / week</span>
               </div>
-            </div>
-          </div>
 
-          {/* Computed Pairing Box */}
-          <div className="md:col-span-5 bg-[#202738] p-6 rounded-2xl border border-[rgba(255,255,255,0.1)] space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-[rgba(255,255,255,0.08)]">
-              <span className="font-mono text-xs text-[#A4B0C6] uppercase">Match Compatibility</span>
-              <span className="tag-chip-orange text-xs font-bold">
-                {simulatedSynergy}% Match
-              </span>
-            </div>
+              <div className="space-y-3">
+                <div className="flex items-center justify-between gap-3 text-sm">
+                  <span className="text-[#60A5FA] font-medium shrink-0">You teach</span>
+                  <span className="font-semibold text-[#F8FAFC] text-right">{mySkill}</span>
+                </div>
+                <div className="flex items-center justify-between gap-3 text-sm">
+                  <span className="text-[#2DD4BF] font-medium shrink-0">You learn</span>
+                  <span className="font-semibold text-[#F8FAFC] text-right">{wantSkill}</span>
+                </div>
+              </div>
 
-            <div className="space-y-1">
-              <p className="text-xs text-[#71809B] font-mono">Skill Match:</p>
-              <p className="text-sm font-bold text-[#F7F8FC] flex items-center gap-2">
-                <span>{mySkill}</span>
-                <ArrowLeftRight size={14} className="text-[#FFEEA8]" />
-                <span>{wantSkill}</span>
-              </p>
-            </div>
+              <div className="pt-4 border-t border-[rgba(248,250,252,0.12)] space-y-2 text-xs text-[#A8B5C9]">
+                <div className="flex items-center gap-2 text-[#F8FAFC] font-medium">
+                  <Clock size={14} className="text-[#60A5FA]" />
+                  <span>Weekly 22 min / 22 min split format</span>
+                </div>
+                <p className="leading-relaxed">
+                  Each session splits evenly with a built-in halfway timer, shared scratchpad notes, and a 4-week milestone syllabus generated for both skills.
+                </p>
+              </div>
 
-            <div className="p-3 bg-[#171D2B] rounded-xl border border-[rgba(255,255,255,0.08)] space-y-1">
-              <p className="font-mono text-[10px] text-[#FFEEA8] uppercase font-semibold">Suggested Schedule</p>
-              <p className="text-xs text-[#A4B0C6] leading-relaxed">
-                4-week structured exchange with weekly 45-minute live practice sessions, milestone tracking, and shared progress reviews.
-              </p>
+              <Link
+                to="/marketplace"
+                className="btn btn-primary w-full justify-center text-sm"
+              >
+                <span>Find mentors for {wantSkill.split(' ')[0]}</span>
+                <ArrowRight size={15} />
+              </Link>
             </div>
-
-            <Link
-              to="/marketplace"
-              className="btn btn-primary w-full text-xs py-2.5 justify-center"
-            >
-              <span>Explore Matching Mentors</span>
-              <ArrowRight size={14} />
-            </Link>
           </div>
         </div>
       </section>
 
-      {/* Feature Sections: Zig-Zag Alternating Text+Visual Rows (No 3-equal-columns per DESIGN.md) */}
-      <section className="section-gap space-y-16">
-        
-        {/* Row 1: Text Left, Visual Right */}
+      {/* Band 3: Alternating Editorial Feature Rows */}
+      <section className="max-w-[1280px] mx-auto px-4 sm:px-6 py-16 sm:py-24 space-y-20 sm:space-y-24">
+        {/* Row 1 */}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10 items-center">
           <div className="md:col-span-6 space-y-4">
-            <div className="tag-chip text-xs">FEATURE 1</div>
-            <h2 className="heading-h1 text-[#F7F8FC]">
-              Direct 1-on-1 Skill Swaps
+            <h2 className="heading-h1 text-2xl sm:text-3xl text-[#111827]">
+              Equal 1-on-1 time, zero paywalls
             </h2>
-            <p className="body-md text-[#A4B0C6]">
-              Traditional courses lack real accountability, and private tutoring is prohibitively expensive. SkillSwap establishes mutual equality: you teach an hour of your domain, and your partner teaches an hour of theirs.
+            <p className="text-base text-[#475569] leading-relaxed prose-measure">
+              Self-paced courses lack real accountability, and private tutoring gets expensive fast. SkillSwap keeps every exchange balanced: you teach an hour of your domain, and your partner teaches an hour of theirs.
             </p>
-            <ul className="space-y-2 pt-2 text-sm text-[#F7F8FC]">
+            <ul className="space-y-2.5 pt-1 text-sm text-[#111827]">
               <li className="flex items-center gap-2.5">
-                <CheckCircle2 size={16} className="text-[#FFEEA8] shrink-0" />
-                <span>Direct 1-on-1 sessions with skilled peers and mentors</span>
+                <CheckCircle2 size={16} className="text-[#047857] shrink-0" />
+                <span>Direct 1-on-1 sessions with peers and practicing mentors</span>
               </li>
               <li className="flex items-center gap-2.5">
-                <CheckCircle2 size={16} className="text-[#FFEEA8] shrink-0" />
-                <span>Zero transactional commissions or hidden subscription gates</span>
+                <CheckCircle2 size={16} className="text-[#047857] shrink-0" />
+                <span>No commissions, paywalls, or recurring subscriptions</span>
               </li>
               <li className="flex items-center gap-2.5">
-                <CheckCircle2 size={16} className="text-[#FFEEA8] shrink-0" />
-                <span>Transparent reviews and verified ratings after every swap</span>
+                <CheckCircle2 size={16} className="text-[#047857] shrink-0" />
+                <span>Verified peer reviews gated to completed swaps</span>
               </li>
             </ul>
           </div>
 
           <div className="md:col-span-6">
-            <div className="ui-card p-6 bg-[#283144] rounded-2xl border border-[rgba(255,255,255,0.12)]">
-              <div className="flex items-center justify-between pb-3 mb-4 border-b border-[rgba(255,255,255,0.08)]">
-                <div className="flex items-center gap-2">
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#FFEEA8] animate-pulse" />
-                  <span className="font-mono text-xs text-[#F7F8FC] font-bold">LIVE SWAP SESSION</span>
-                </div>
-                <span className="font-mono text-[10px] bg-[#171D2B] text-[#FFEEA8] px-2.5 py-0.5 rounded-full border border-[rgba(255,238,168,0.3)]">
-                  IN PROGRESS &bull; 35:00
-                </span>
+            <div className="ui-card overflow-hidden">
+              <div className="px-5 py-3.5 bg-[#F6F7F9] border-b border-[#E2E8F0] flex items-center justify-between">
+                <span className="text-xs font-semibold text-[#111827]">Split-Session Agenda</span>
+                <span className="font-mono text-xs text-[#047857] font-medium tabular-nums">60:00 total</span>
               </div>
 
-              {/* Topics exchange */}
-              <div className="space-y-2.5 mb-4">
-                <div className="p-3 bg-[#202738] border border-[rgba(255,255,255,0.08)] rounded-xl flex items-center justify-between">
-                  <div className="flex items-center gap-2.5">
-                    <span className="tag-chip text-[9px]">PART 1</span>
-                    <span className="text-xs font-semibold text-[#F7F8FC]">Conversational Spanish Practice</span>
+              <div className="divide-y divide-[#E2E8F0]">
+                <div className="px-5 py-4 flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span className="tag-teach shrink-0">Part 1</span>
+                    <span className="text-sm font-medium text-[#111827] truncate">Conversational Spanish Practice</span>
                   </div>
-                  <span className="font-mono text-[10px] text-[#FFEEA8]">Sofia &bull; 30 min</span>
+                  <span className="font-mono text-xs text-[#5B687D] tabular-nums shrink-0">Sofia · 30m</span>
                 </div>
-                <div className="p-3 bg-[#202738] border border-[rgba(255,255,255,0.08)] rounded-xl flex items-center justify-between">
-                  <div className="flex items-center gap-2.5">
-                    <span className="tag-chip text-[9px]">PART 2</span>
-                    <span className="text-xs font-semibold text-[#F7F8FC]">React & Modern Web Design</span>
-                  </div>
-                  <span className="font-mono text-[10px] text-[#2B3F74]">Alex &bull; 30 min</span>
-                </div>
-              </div>
 
-              {/* Session Agenda Checklist */}
-              <div className="p-3.5 bg-[#171D2B] border border-[rgba(255,255,255,0.08)] rounded-xl space-y-2 font-mono text-xs">
-                <div className="flex items-center gap-2 text-[#FFEEA8]">
-                  <CheckCircle2 size={13} />
-                  <span>Introductions & weekly goal review</span>
+                <div className="px-5 py-4 flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span className="tag-learn shrink-0">Part 2</span>
+                    <span className="text-sm font-medium text-[#111827] truncate">React & Modern Web Design</span>
+                  </div>
+                  <span className="font-mono text-xs text-[#5B687D] tabular-nums shrink-0">Alex · 30m</span>
                 </div>
-                <div className="flex items-center gap-2 text-[#FFEEA8]">
-                  <CheckCircle2 size={13} />
-                  <span>Hands-on practice & live pronunciation feedback</span>
-                </div>
-                <div className="flex items-center gap-2 text-[#A4B0C6]">
-                  <span className="w-3.5 h-3.5 rounded-md border border-[rgba(255,255,255,0.3)] inline-block shrink-0" />
-                  <span>Component build review & next week milestones</span>
+
+                <div className="px-5 py-4 bg-[#F6F7F9] space-y-2 text-xs">
+                  <div className="flex items-center gap-2 text-[#111827]">
+                    <CheckCircle2 size={14} className="text-[#047857] shrink-0" />
+                    <span>Weekly goal check-in and warm-up</span>
+                  </div>
+                  <div className="flex items-center gap-2 text-[#111827]">
+                    <CheckCircle2 size={14} className="text-[#047857] shrink-0" />
+                    <span>Live pronunciation feedback & dialogue drills</span>
+                  </div>
+                  <div className="flex items-center gap-2 text-[#5B687D]">
+                    <span className="w-3.5 h-3.5 rounded border border-[#CBD5E1] inline-block shrink-0" />
+                    <span>Component architecture review & next week target</span>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
         </div>
 
-        {/* Row 2: Visual Left, Text Right (Zig-Zag) */}
+        {/* Row 2 (Zig-Zag) */}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10 items-center">
           <div className="md:col-span-6 order-2 md:order-1">
-            <div className="ui-card p-6 bg-[#283144] rounded-2xl border border-[rgba(255,255,255,0.12)] space-y-3">
-              <div className="flex items-center justify-between pb-3 border-b border-[rgba(255,255,255,0.08)]">
-                <span className="font-mono text-xs font-semibold text-[#F7F8FC]">MILESTONE ROADMAP</span>
-                <span className="font-mono text-[11px] text-[#71809B]">4 WEEKS</span>
+            <div className="ui-card overflow-hidden">
+              <div className="px-5 py-3.5 bg-[#F6F7F9] border-b border-[#E2E8F0] flex items-center justify-between">
+                <span className="text-xs font-semibold text-[#111827]">4-Week Milestone Roadmap</span>
+                <span className="font-mono text-xs text-[#5B687D] tabular-nums">4 weeks</span>
               </div>
-              
-              {[
-                { week: '01', title: 'Foundations & Goal Setting', status: 'Completed', color: 'text-[#FFEEA8]' },
-                { week: '02', title: 'Core Practice & Guided Exercises', status: 'Completed', color: 'text-[#FFEEA8]' },
-                { week: '03', title: 'Real-World Application & Review', status: 'In Progress', color: 'text-[#FFA502]' },
-                { week: '04', title: 'Final Project & Skill Verification', status: 'Scheduled', color: 'text-[#71809B]' },
-              ].map((m) => (
-                <div key={m.week} className="p-3 bg-[#202738] border border-[rgba(255,255,255,0.08)] rounded-xl flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <span className="font-mono text-xs text-[#2B3F74] font-bold w-6">{m.week}</span>
-                    <span className="text-xs font-medium text-[#F7F8FC]">{m.title}</span>
+
+              <div className="divide-y divide-[#E2E8F0]">
+                {[
+                  { week: 'W1', title: 'Foundations & goal setting', status: 'Completed', pill: 'tag-verified' },
+                  { week: 'W2', title: 'Core practice & guided exercises', status: 'Completed', pill: 'tag-verified' },
+                  { week: 'W3', title: 'Real-world application & review', status: 'In progress', pill: 'tag-warning' },
+                  { week: 'W4', title: 'Final project & skill verification', status: 'Scheduled', pill: 'tag-neutral' },
+                ].map((m) => (
+                  <div key={m.week} className="px-5 py-3.5 flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <span className="font-mono text-xs font-semibold text-[#1D4ED8] tabular-nums w-7 shrink-0">
+                        {m.week}
+                      </span>
+                      <span className="text-sm font-medium text-[#111827] truncate">{m.title}</span>
+                    </div>
+                    <span className={`${m.pill} shrink-0`}>{m.status}</span>
                   </div>
-                  <span className={`font-mono text-[10px] font-semibold ${m.color}`}>
-                    {m.status}
-                  </span>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
           </div>
 
           <div className="md:col-span-6 order-1 md:order-2 space-y-4">
-            <div className="tag-chip text-xs">FEATURE 2</div>
-            <h2 className="heading-h1 text-[#F7F8FC]">
-              Structured 4-Week Learning Plans
+            <h2 className="heading-h1 text-2xl sm:text-3xl text-[#111827]">
+              Structured 4-week roadmaps
             </h2>
-            <p className="body-md text-[#A4B0C6]">
-              Unstructured calls rarely yield lasting skills. When a swap is accepted, both partners get a tailored 4-week roadmap. Each session has a clear goal and hands-on practice — whether you're reviewing code, speaking Spanish, or refining audio tracks.
+            <p className="text-base text-[#475569] leading-relaxed prose-measure">
+              Unstructured calls rarely produce lasting progress. When a swap is accepted, both partners can generate a tailored 4-week syllabus with concrete weekly exercises — whether you are reviewing code, practicing Spanish, or mixing audio.
             </p>
-            <ul className="space-y-2 pt-2 text-sm text-[#F7F8FC]">
+            <ul className="space-y-2.5 pt-1 text-sm text-[#111827]">
               <li className="flex items-center gap-2.5">
-                <CheckCircle2 size={16} className="text-[#FFEEA8] shrink-0" />
-                <span>Clear weekly goals with practical hands-on exercises</span>
+                <CheckCircle2 size={16} className="text-[#047857] shrink-0" />
+                <span>Clear weekly milestones with practical exercises</span>
               </li>
               <li className="flex items-center gap-2.5">
-                <CheckCircle2 size={16} className="text-[#FFEEA8] shrink-0" />
-                <span>Personalized 4-week study plans tailored to both learners</span>
+                <CheckCircle2 size={16} className="text-[#047857] shrink-0" />
+                <span>One-click Google Calendar and .ics session syncing</span>
               </li>
               <li className="flex items-center gap-2.5">
-                <CheckCircle2 size={16} className="text-[#FFEEA8] shrink-0" />
-                <span>Earn skill credits on milestone completion to unlock advanced learning badges</span>
+                <CheckCircle2 size={16} className="text-[#047857] shrink-0" />
+                <span>Earn reputation credits as you complete verified milestones</span>
               </li>
             </ul>
           </div>
         </div>
 
-        {/* Row 3: Text Left, Visual Right */}
+        {/* Row 3 */}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10 items-center">
           <div className="md:col-span-6 space-y-4">
-            <div className="tag-chip text-xs">FEATURE 3</div>
-            <h2 className="heading-h1 text-[#F7F8FC]">
-              Real-Time Chat & 1-on-1 Video
+            <h2 className="heading-h1 text-2xl sm:text-3xl text-[#111827]">
+              Chat, AI SkillBot, and video studio in one place
             </h2>
-            <p className="body-md text-[#A4B0C6]">
-              Coordinate your sessions and practice together without juggling third-party tools. Message your swap partner in real-time, get instant study guidance from your 24/7 AI tutor, and launch browser-based 1-on-1 video calls with integrated call history and screen sharing.
+            <p className="text-base text-[#475569] leading-relaxed prose-measure">
+              Coordinate sessions and practice together without juggling extra apps. Message your partner with end-to-end encryption, prepare with SkillBot between meetings, and launch browser-based video calls with a live shared scratchpad.
             </p>
-            <ul className="space-y-2 pt-1 text-sm text-[#F7F8FC]">
+            <ul className="space-y-2.5 pt-1 text-sm text-[#111827]">
               <li className="flex items-center gap-2.5">
-                <CheckCircle2 size={16} className="text-[#FFEEA8] shrink-0" />
-                <span>Direct real-time messaging with call records logged directly in chat</span>
+                <MessageSquare size={16} className="text-[#1D4ED8] shrink-0" />
+                <span>End-to-end encrypted real-time chat with call logs</span>
               </li>
               <li className="flex items-center gap-2.5">
-                <CheckCircle2 size={16} className="text-[#FFEEA8] shrink-0" />
-                <span>24/7 AI study companion (SkillBot) to clarify concepts and suggest exercises</span>
+                <Bot size={16} className="text-[#0F766E] shrink-0" />
+                <span>24/7 AI study companion (SkillBot) for drills and prep</span>
               </li>
               <li className="flex items-center gap-2.5">
-                <CheckCircle2 size={16} className="text-[#FFEEA8] shrink-0" />
-                <span>One-click browser video calls with screen sharing — zero downloads or meeting codes</span>
+                <Video size={16} className="text-[#1D4ED8] shrink-0" />
+                <span>Direct browser video calls with screen sharing and shared notes</span>
               </li>
             </ul>
             <div className="flex flex-col sm:flex-row gap-3 pt-2">
-              <Link to="/marketplace" className="btn btn-primary text-xs py-2.5 px-5 justify-center text-center">
-                Find a Swap Partner
+              <Link to="/marketplace" className="btn btn-primary px-5">
+                Find a swap partner
               </Link>
-              <Link to="/feed" className="btn btn-secondary text-xs py-2.5 px-5 justify-center text-center">
-                View Showcases
+              <Link to="/feed" className="btn btn-secondary px-5">
+                View showcases
               </Link>
             </div>
           </div>
 
           <div className="md:col-span-6">
-            <div className="ui-card p-4 sm:p-6 bg-[#283144] border border-[rgba(255,255,255,0.12)] rounded-2xl">
-              {/* Chat & Call Header Preview */}
-              <div className="p-3 bg-[#171D2B] border border-[rgba(255,255,255,0.08)] rounded-xl flex items-center justify-between mb-4">
+            <div className="ui-card overflow-hidden">
+              {/* Chat Header */}
+              <div className="px-5 py-3.5 bg-[#F6F7F9] border-b border-[#E2E8F0] flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-full bg-[#2B3F74] text-white flex items-center justify-center font-bold text-xs">
-                    SS
+                  <div className="w-8 h-8 rounded-full bg-[#1D4ED8] text-white flex items-center justify-center font-semibold text-xs">
+                    SA
                   </div>
                   <div>
-                    <div className="flex items-center gap-2">
-                      <p className="text-xs font-semibold text-[#F7F8FC]">Sofia & Alex</p>
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#FFEEA8]" />
-                    </div>
-                    <p className="font-mono text-[10px] text-[#A4B0C6]">Spanish &bull; React Swap</p>
+                    <p className="text-sm font-semibold text-[#111827] leading-tight">Sofia & Alex</p>
+                    <p className="text-xs text-[#5B687D]">Spanish ⇄ React Swap</p>
                   </div>
                 </div>
-                <div className="flex items-center gap-2">
-                  <div className="p-1.5 rounded-lg bg-[#202738] border border-[rgba(255,255,255,0.1)] text-[#FFEEA8]">
-                    <Video size={14} />
-                  </div>
-                  <div className="p-1.5 rounded-lg bg-[#202738] border border-[rgba(255,255,255,0.1)] text-[#A4B0C6]">
-                    <MessageSquare size={14} />
-                  </div>
-                </div>
+                <span className="tag-verified">Encrypted</span>
               </div>
 
-              {/* Chat Stream Sample */}
-              <div className="space-y-2.5 p-3.5 bg-[#171D2B] border border-[rgba(255,255,255,0.06)] rounded-xl mb-4">
-                <div className="flex items-start gap-2">
-                  <span className="text-[10px] font-mono text-[#FFEEA8] shrink-0 font-bold">Sofia:</span>
-                  <div className="p-2.5 bg-[#202738] text-xs text-[#F7F8FC] border border-[rgba(255,255,255,0.05)] rounded-2xl">
-                    Ready for our session today? We can practice conversational Spanish first!
+              {/* Chat Stream */}
+              <div className="p-5 space-y-3 bg-white">
+                <div className="flex items-start gap-2.5">
+                  <div className="px-3.5 py-2.5 bg-[#EEF1F6] text-sm text-[#111827] rounded-2xl rounded-tl-sm max-w-[85%]">
+                    Ready for our session today? Let&apos;s start with 25 minutes of conversational Spanish.
                   </div>
                 </div>
-                <div className="flex items-start justify-end gap-2">
-                  <div className="p-2.5 bg-[#2B3F74]/40 text-xs text-[#F7F8FC] border border-[#2B3F74]/50 rounded-2xl text-right">
-                    Sounds great! Jumping on the video call right now.
+
+                <div className="flex justify-end">
+                  <div className="px-3.5 py-2.5 bg-[#1D4ED8] text-sm text-white rounded-2xl rounded-tr-sm max-w-[85%]">
+                    Sounds great. Joining the video studio now with our component notes open.
                   </div>
-                  <span className="text-[10px] font-mono text-[#A4B0C6] shrink-0 font-bold">Alex:</span>
                 </div>
-                <div className="flex justify-center my-1.5">
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-mono bg-[#202738] text-[#FFEEA8] border border-[rgba(255,238,168,0.3)]">
-                    <Video size={10} /> Call ended &bull; 45:12 &bull; Logged to chat
+
+                <div className="flex justify-center pt-1">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs bg-[#ECFDF5] text-[#047857] border border-[#A7F3D0] font-medium tabular-nums">
+                    <Video size={12} /> Call completed · 45:12 · Logged to chat
                   </span>
-                </div>
-              </div>
-
-              {/* Feature highlight chips */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-center">
-                <div className="p-2.5 bg-[#202738] border border-[rgba(255,255,255,0.08)] rounded-xl">
-                  <MessageSquare size={14} className="mx-auto text-[#2B3F74] mb-1" />
-                  <p className="font-mono text-[10px] font-bold text-[#F7F8FC]">Real-Time Chat</p>
-                  <p className="font-mono text-[9px] text-[#71809B]">Instant sync</p>
-                </div>
-                <div className="p-2.5 bg-[#202738] border border-[rgba(255,255,255,0.08)] rounded-xl">
-                  <Bot size={14} className="mx-auto text-[#FFEEA8] mb-1" />
-                  <p className="font-mono text-[10px] font-bold text-[#FFEEA8]">AI SkillBot</p>
-                  <p className="font-mono text-[9px] text-[#71809B]">24/7 tutor</p>
-                </div>
-                <div className="p-2.5 bg-[#202738] border border-[rgba(255,255,255,0.08)] rounded-xl">
-                  <Video size={14} className="mx-auto text-[#FFA502] mb-1" />
-                  <p className="font-mono text-[10px] font-bold text-[#F7F8FC]">1-on-1 Video</p>
-                  <p className="font-mono text-[9px] text-[#71809B]">Screen share</p>
                 </div>
               </div>
             </div>
           </div>
         </div>
-
       </section>
 
-      {/* CTA Bottom Banner */}
-      <section className="ui-card p-8 sm:p-12 bg-[#283144] border border-[rgba(255,255,255,0.15)] rounded-3xl text-center relative overflow-hidden">
-        <div className="max-w-2xl mx-auto space-y-4">
-          <div className="tag-chip text-xs">JOIN OUR COMMUNITY</div>
-          <h2 className="heading-h1 text-[#F7F8FC]">
-            Start Your First Skill Swap
-          </h2>
-          <p className="body-md text-sm text-[#A4B0C6] mx-auto leading-relaxed">
-            Connect with developers, language speakers, designers, musicians, and creators trading knowledge freely without paywalls.
-          </p>
-          <div className="flex flex-wrap items-center justify-center gap-3 pt-3">
-            <Link to="/marketplace" className="btn btn-cta text-xs py-3 px-6">
-              Browse Mentor Directory
-            </Link>
-            <Link to="/login" className="btn btn-secondary text-xs py-3 px-6">
-              Create Member Account
-            </Link>
+      {/* Band 4: Grounded Closing CTA */}
+      <section className="max-w-[1280px] mx-auto px-4 sm:px-6 pb-8">
+        <div className="ui-card p-8 sm:p-12 text-center bg-white border border-[#E2E8F0]">
+          <div className="max-w-xl mx-auto space-y-4">
+            <h2 className="heading-h1 text-2xl sm:text-3xl text-[#111827]">
+              Start your first skill swap
+            </h2>
+            <p className="text-sm sm:text-base text-[#475569] leading-relaxed">
+              Browse peers ready to trade hands-on mentorship across code, design, languages, music, and more.
+            </p>
+            <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+              <Link to="/marketplace" className="btn btn-primary px-6">
+                Browse mentors
+              </Link>
+              <Link to="/login" className="btn btn-secondary px-6">
+                Create free account
+              </Link>
+            </div>
           </div>
         </div>
       </section>
-
     </div>
   );
 };
