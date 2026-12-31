@@ -4,7 +4,7 @@ const User = require('../model/user.model');
 const Messages = require('../model/message.model');
 const { emitToUser } = require('../socket');
 
-const SAFE_PARTNER_PROJECTION = 'fullname role location bio skillsOffered skillsNeeded averageRating totalRatings isVerified publicKey credits';
+const SAFE_PARTNER_PROJECTION = 'fullname role location bio skillsOffered skillsNeeded averageRating totalRatings isVerified publicKey credits avatar profilePicture';
 
 const httpError = (status, message) => {
     const err = new Error(message);

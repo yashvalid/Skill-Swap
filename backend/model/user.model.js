@@ -87,6 +87,24 @@ const userSchema = new mongoose.Schema({
         type: Boolean,
         default: false
     },
+    avatar: {
+        style: {
+            type: String,
+            default: 'avataaars'
+        },
+        seed: {
+            type: String,
+            default: ''
+        },
+        backgroundColor: {
+            type: String,
+            default: ''
+        }
+    },
+    profilePicture: {
+        type: String,
+        default: ''
+    },
 });
 
 userSchema.set('toJSON', {

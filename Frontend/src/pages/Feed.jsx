@@ -20,6 +20,7 @@ import { feedService } from '../services/feedService';
 import toast from 'react-hot-toast';
 import { useNavigate, Link } from 'react-router-dom';
 import { isUserVerified } from '../utils/userVerification';
+import UserAvatar from '../components/UserAvatar';
 
 const CATEGORIES = ['All', 'Code & Tech', 'Design & Creative', 'Languages', 'Music & Audio', 'Milestones'];
 
@@ -245,9 +246,7 @@ const Feed = () => {
         <div className="lg:col-span-8 space-y-6">
           {/* Quick Composer */}
           <div className="ui-card p-4 flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-[#1D4ED8] text-white font-semibold text-sm flex items-center justify-center shrink-0">
-              {user?.fullname?.firstname?.[0] || 'U'}
-            </div>
+            <UserAvatar user={user} className="w-10 h-10 rounded-full border border-[#E2E8F0]" />
             <button
               type="button"
               onClick={handleOpenUpload}
@@ -320,13 +319,7 @@ const Feed = () => {
                     <div className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E2E8F0]">
                       {post.user?._id ? (
                         <Link to={`/profile/${post.user._id}`} className="flex items-center gap-3 group rounded-lg">
-                          <div className="w-10 h-10 rounded-full overflow-hidden bg-[#EEF1F6] border border-[#E2E8F0] shrink-0">
-                            <img
-                              src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${post.user?.fullname?.firstname || 'Builder'}`}
-                              alt=""
-                              className="w-full h-full object-cover"
-                            />
-                          </div>
+                          <UserAvatar user={post.user} className="w-10 h-10 rounded-full border border-[#E2E8F0]" />
                           <div>
                             <div className="flex items-center gap-2">
                               <h3 className="font-semibold text-sm text-[#111827] group-hover:text-[#1D4ED8] transition-colors">
@@ -463,13 +456,7 @@ const Feed = () => {
                             ) : postComments.length > 0 ? (
                               postComments.map((comment) => (
                                 <div key={comment._id} className="flex gap-3 items-start text-xs bg-[#F6F7F9] p-3 rounded-lg">
-                                  <div className="w-7 h-7 rounded-full overflow-hidden bg-white border border-[#E2E8F0] shrink-0">
-                                    <img
-                                      src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${comment.user?.fullname?.firstname || 'U'}`}
-                                      alt=""
-                                      className="w-full h-full object-cover"
-                                    />
-                                  </div>
+                                  <UserAvatar user={comment.user} className="w-7 h-7 rounded-full border border-[#E2E8F0]" />
                                   <div className="flex-1 min-w-0">
                                     <span className="font-semibold text-[#111827] block mb-0.5">
                                       {comment.user?.fullname?.firstname}
@@ -614,13 +601,7 @@ const Feed = () => {
               </div>
 
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full overflow-hidden bg-[#EEF1F6] border border-[#E2E8F0] shrink-0">
-                  <img
-                    src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${topPost.user.fullname?.firstname || 'Member'}`}
-                    alt={topPost.user.fullname?.firstname || 'Member'}
-                    className="w-full h-full object-cover"
-                  />
-                </div>
+                <UserAvatar user={topPost.user} className="w-10 h-10 rounded-full border border-[#E2E8F0]" />
                 <div className="min-w-0">
                   <p className="font-semibold text-sm text-[#111827] truncate">
                     {topPost.user.fullname?.firstname} {topPost.user.fullname?.lastname}

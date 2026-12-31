@@ -33,6 +33,7 @@ import { aiService } from '../services/aiService';
 import { swapService } from '../services/swapService';
 import { userService } from '../services/userService';
 import { formatSessionDate } from '../utils/calendar';
+import UserAvatar from '../components/UserAvatar';
 import {
   getOrInitUserKeyPair,
   getOrDeriveSharedKey,
@@ -1169,7 +1170,6 @@ const Messaging = () => {
               const partner = chat.otherUser;
               if (!partner) return null;
               const isSelected = activeChatUser?._id === partner._id;
-              const initials = `${partner.fullname?.firstname?.[0] || 'P'}${partner.fullname?.lastname?.[0] || ''}`;
               const lastMsgText = chat.lastMessage?.text;
               const lastMsgTime = chat.lastMessage?.createdAt ? formatMessageTime(chat.lastMessage.createdAt) : '';
 
@@ -1184,8 +1184,8 @@ const Messaging = () => {
                       : 'hover:bg-white border-transparent text-[#475569]'
                   }`}
                 >
-                  <div className="relative w-9 h-9 rounded-full bg-[#1D4ED8] text-white font-semibold text-xs flex items-center justify-center shrink-0">
-                    {initials}
+                  <div className="relative shrink-0">
+                    <UserAvatar user={partner} className="w-9 h-9 rounded-full border border-[#E2E8F0]" />
                     {isUserOnline(partner._id) && (
                       <span
                         className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-[#10B981] ring-2 ring-[#F6F7F9]"
@@ -1254,11 +1254,13 @@ const Messaging = () => {
                     <ArrowLeft size={16} />
                   </button>
 
-                  <div className={`w-9 h-9 rounded-full text-white font-semibold text-xs flex items-center justify-center shrink-0 ${
-                    activeChatUser.isBot ? 'bg-[#0F766E]' : 'bg-[#1D4ED8]'
-                  }`}>
-                    {activeChatUser.isBot ? <Bot size={17} /> : (activeChatUser.fullname?.firstname?.[0] || 'U')}
-                  </div>
+                  {activeChatUser.isBot ? (
+                    <div className="w-9 h-9 rounded-full bg-[#0F766E] text-white font-semibold text-xs flex items-center justify-center shrink-0">
+                      <Bot size={17} />
+                    </div>
+                  ) : (
+                    <UserAvatar user={activeChatUser} className="w-9 h-9 rounded-full border border-[#E2E8F0]" />
+                  )}
                   <div className="min-w-0">
                     <h2 className="font-semibold text-sm text-[#111827] leading-tight truncate">
                       {activeChatUser.fullname?.firstname} {activeChatUser.fullname?.lastname}

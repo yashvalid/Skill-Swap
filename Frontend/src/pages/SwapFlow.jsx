@@ -18,6 +18,7 @@ import { swapService } from '../services/swapService';
 import toast from 'react-hot-toast';
 import { isUserVerified } from '../utils/userVerification';
 import { generateGoogleCalendarUrl, downloadIcsFile, formatSessionDate } from '../utils/calendar';
+import UserAvatar from '../components/UserAvatar';
 
 const TIME_SLOTS = [
   { time: '10:00', label: '10:00 AM', period: 'Morning' },
@@ -235,9 +236,7 @@ const SwapFlow = () => {
             <p className="text-xs font-semibold text-[#5B687D] mb-4">Swap summary</p>
 
             <div className="flex items-center gap-3 mb-6">
-              <div className="w-11 h-11 rounded-full overflow-hidden bg-white border border-[#E2E8F0] shrink-0">
-                <img src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${partner.name}`} alt={partner.name} className="w-full h-full object-cover" />
-              </div>
+              <UserAvatar user={passedPartner || partner} className="w-11 h-11 rounded-full border border-[#E2E8F0]" />
               <div className="min-w-0">
                 <p className="font-semibold text-sm text-[#111827] truncate">{partner.name}</p>
                 {isUserVerified(passedPartner || partner) ? (

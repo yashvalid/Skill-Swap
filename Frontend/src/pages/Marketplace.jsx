@@ -20,6 +20,7 @@ import { useAuth } from '../context/AuthContext';
 import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { isUserVerified } from '../utils/userVerification';
+import UserAvatar from '../components/UserAvatar';
 
 const CATEGORY_MAP = {
   'Coding & Tech': [
@@ -451,7 +452,6 @@ const Marketplace = () => {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {filteredUsers.map((u) => {
-            const initials = `${u.fullname?.firstname?.[0] || 'U'}${u.fullname?.lastname?.[0] || 'P'}`;
             const affinity = u.affinity;
 
             return (
@@ -466,9 +466,7 @@ const Marketplace = () => {
                       to={`/profile/${u._id}`}
                       className="flex items-center gap-3 min-w-0 group rounded-lg"
                     >
-                      <div className="w-11 h-11 rounded-full bg-[#1D4ED8] text-white font-semibold text-sm flex items-center justify-center shrink-0">
-                        {initials}
-                      </div>
+                      <UserAvatar user={u} className="w-11 h-11 rounded-full border border-[#E2E8F0]" />
                       <div className="min-w-0">
                         <div className="flex items-center gap-1.5 flex-wrap">
                           <h3 className="font-bold text-base text-[#111827] group-hover:text-[#1D4ED8] transition-colors truncate">

@@ -10,7 +10,8 @@ import {
   Trash2,
   Edit,
   Settings,
-  X
+  X,
+  Camera
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
@@ -20,6 +21,8 @@ import { userService } from '../services/userService';
 import { aiService } from '../services/aiService';
 import toast from 'react-hot-toast';
 import { isUserVerified, getVerificationLabel } from '../utils/userVerification';
+import UserAvatar from '../components/UserAvatar';
+import AvatarCustomizerModal from '../components/AvatarCustomizerModal';
 
 const Profile = () => {
   const { user, setUser, refreshProfile } = useAuth();
@@ -46,6 +49,7 @@ const Profile = () => {
 
   const [showEditPost, setShowEditPost] = useState(false);
   const [editPostData, setEditPostData] = useState({ id: '', content: '' });
+  const [showAvatarModal, setShowAvatarModal] = useState(false);
 
   const userId = user?._id;
 
@@ -241,18 +245,23 @@ const Profile = () => {
         <div className="flex flex-col md:flex-row gap-6 items-start md:items-center justify-between">
           <div className="flex flex-col sm:flex-row items-start sm:items-center gap-5">
             <div className="relative shrink-0">
-              <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden border border-[#E2E8F0] bg-[#EEF1F6]">
-                <img
-                  src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${user.fullname?.firstname || 'User'}`}
-                  alt={user.fullname?.firstname}
-                  className="w-full h-full object-cover"
+              <button
+                type="button"
+                onClick={() => setShowAvatarModal(true)}
+                className="group relative block rounded-2xl cursor-pointer"
+                aria-label="Customize avatar or upload profile picture"
+              >
+                <UserAvatar
+                  user={user}
+                  className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl border border-[#E2E8F0]"
                 />
-              </div>
-              {isUserVerified(user) && (
-                <div className="absolute -bottom-1 -right-1 w-6 h-6 bg-[#047857] text-white rounded-full flex items-center justify-center ring-2 ring-white">
-                  <CheckCircle2 size={14} />
-                </div>
-              )}
+                <span className="absolute inset-0 rounded-2xl bg-[#111827]/0 group-hover:bg-[#111827]/35 transition-colors flex items-center justify-center">
+                  <Camera size={20} className="text-white opacity-0 group-hover:opacity-100 transition-opacity" />
+                </span>
+                <span className="absolute -bottom-1.5 -right-1.5 w-7 h-7 bg-[#1D4ED8] text-white rounded-full flex items-center justify-center ring-2 ring-white shadow-xs">
+                  <Camera size={13} />
+                </span>
+              </button>
             </div>
 
             <div>
@@ -762,6 +771,12 @@ const Profile = () => {
           </div>
         </div>
       )}
+      <AvatarCustomizerModal
+        isOpen={showAvatarModal}
+        onClose={() => setShowAvatarModal(false)}
+        user={user}
+        onUpdated={(updatedUser) => setUser(updatedUser)}
+      />
     </div>
   );
 };

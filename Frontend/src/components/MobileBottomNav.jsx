@@ -10,6 +10,7 @@ import {
   BookOpen
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import UserAvatar from './UserAvatar';
 
 const MobileBottomNav = () => {
   const location = useLocation();
@@ -59,13 +60,10 @@ const MobileBottomNav = () => {
             >
               <div className="flex items-center justify-center">
                 {item.isAvatar ? (
-                  <div
-                    className={`w-5 h-5 rounded-full flex items-center justify-center font-semibold text-[11px] ${
-                      active ? 'bg-[#1D4ED8] text-white' : 'bg-[#EEF1F6] text-[#111827]'
-                    }`}
-                  >
-                    {user?.fullname?.firstname?.[0] || 'U'}
-                  </div>
+                  <UserAvatar
+                    user={user}
+                    className={`w-5 h-5 rounded-full ${active ? 'ring-2 ring-[#1D4ED8]' : 'border border-[#E2E8F0]'}`}
+                  />
                 ) : (
                   <Icon size={19} strokeWidth={active ? 2.4 : 2} />
                 )}

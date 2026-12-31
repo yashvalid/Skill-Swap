@@ -3,7 +3,7 @@ const aiService = require('../services/ai.service');
 const matchingService = require('../services/matching.services');
 const User = require('../model/user.model');
 
-const PUBLIC_MATCH_PROJECTION = 'fullname role bio location skillsOffered skillsNeeded isVerified averageRating totalRatings credits';
+const PUBLIC_MATCH_PROJECTION = 'fullname role bio location skillsOffered skillsNeeded isVerified averageRating totalRatings credits avatar profilePicture';
 
 module.exports.generateCurriculum = async (req, res) => {
     try {

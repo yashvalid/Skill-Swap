@@ -38,6 +38,7 @@ import { useSocket } from '../context/SocketContext';
 import { useAuth } from '../context/AuthContext';
 import { swapService } from '../services/swapService';
 import toast from 'react-hot-toast';
+import { getUserAvatarUrl } from '../utils/avatar';
 
 const VideoCallModal = () => {
   const { 
@@ -611,7 +612,7 @@ const VideoCallModal = () => {
   if (callStatus === 'idle') return null;
 
   const partnerName = `${remoteUser?.fullname?.firstname || 'Partner'} ${remoteUser?.fullname?.lastname || ''}`.trim();
-  const avatarSeed = remoteUser?.fullname?.firstname || 'Partner';
+  const partnerAvatarUrl = getUserAvatarUrl(remoteUser);
 
   const progressPercent = Math.min(100, Math.round((callDuration / Math.max(1, targetSeconds)) * 100));
   const isSecondHalf = callDuration >= halfwaySeconds;
@@ -631,7 +632,7 @@ const VideoCallModal = () => {
         >
           <div className="w-20 h-20 rounded-full overflow-hidden mx-auto mb-4 border-2 border-[#60A5FA] shadow-lg bg-[#0C111B] relative">
             <img
-              src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${avatarSeed}`}
+              src={partnerAvatarUrl}
               alt=""
               className="w-full h-full object-cover"
             />
@@ -788,7 +789,7 @@ const VideoCallModal = () => {
                 <div className="flex flex-col items-center justify-center text-[#F8FAFC] gap-4 p-8 text-center">
                   <div className="w-24 h-24 rounded-full overflow-hidden bg-[#1B2436] flex items-center justify-center border border-[rgba(248,250,252,0.16)] shadow-xl relative">
                     <img
-                      src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${avatarSeed}`}
+                      src={partnerAvatarUrl}
                       alt=""
                       className="w-full h-full object-cover opacity-90"
                     />

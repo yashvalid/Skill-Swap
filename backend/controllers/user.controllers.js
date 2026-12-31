@@ -6,8 +6,39 @@ const Skills = require('../model/Skills.model');
 const Messages = require('../model/message.model');
 const { postModel, commentModel } = require('../model/post.model');
 const { invalidateCache } = require('../middlewares/cache');
+const { cloudinary } = require('../config/cloudinary');
 const { validationResult } = require('express-validator');
 const userService = require('../services/user.services');
+
+const ALLOWED_AVATAR_STYLES = new Set([
+    'avataaars',
+    'notionists',
+    'lorelei',
+    'micah',
+    'personas',
+    'bottts',
+    'thumbs',
+    'initials'
+]);
+
+const extractCloudinaryPublicId = (mediaUrl) => {
+    if (!mediaUrl || typeof mediaUrl !== 'string') return null;
+    try {
+        const match = mediaUrl.match(/\/upload\/(?:v\d+\/)?(.+)\.[^.]+$/);
+        return match ? match[1] : null;
+    } catch {
+        return null;
+    }
+};
+
+const cleanupCloudinaryImage = (url) => {
+    const publicId = extractCloudinaryPublicId(url);
+    if (publicId) {
+        cloudinary.uploader.destroy(publicId, { resource_type: 'image' }).catch((err) => {
+            console.warn('[Cloudinary] Avatar cleanup skipped:', err.message);
+        });
+    }
+};
 
 const DEFAULT_STUN_SERVERS = [
     { urls: 'stun:stun.l.google.com:19302' },
@@ -48,7 +79,7 @@ const buildIceServers = (userId) => {
     return iceServers;
 };
 
-const PUBLIC_USER_PROJECTION = 'fullname role location bio skillsOffered skillsNeeded averageRating totalRatings ratings isVerified publicKey credits';
+const PUBLIC_USER_PROJECTION = 'fullname role location bio skillsOffered skillsNeeded averageRating totalRatings ratings isVerified publicKey credits avatar profilePicture';
 
 const getCookieOptions = () => {
     const isProd = process.env.NODE_ENV === 'production';
@@ -164,7 +195,7 @@ module.exports.getUserById = async (req, res) => {
         }
         const user = await User.findById(req.params.id)
             .select(PUBLIC_USER_PROJECTION)
-            .populate('ratings.user', 'fullname role isVerified');
+            .populate('ratings.user', 'fullname role isVerified avatar profilePicture');
         if (!user) return res.status(404).json({ message: "User not found" });
         return res.status(200).json({ user });
     } catch (err) {
@@ -196,6 +227,26 @@ module.exports.updateProfile = async (req, res) => {
                 allowedFields['fullname.lastname'] = req.body.fullname.lastname.trim();
             }
         }
+        if (req.body.avatar && typeof req.body.avatar === 'object') {
+            if (typeof req.body.avatar.style === 'string' && ALLOWED_AVATAR_STYLES.has(req.body.avatar.style)) {
+                allowedFields['avatar.style'] = req.body.avatar.style;
+            }
+            if (typeof req.body.avatar.seed === 'string') {
+                allowedFields['avatar.seed'] = req.body.avatar.seed.trim().slice(0, 64);
+            }
+            if (typeof req.body.avatar.backgroundColor === 'string') {
+                const bg = req.body.avatar.backgroundColor.trim().replace(/^#/, '');
+                if (bg === '' || /^[0-9a-fA-F]{6}$/.test(bg)) {
+                    allowedFields['avatar.backgroundColor'] = bg;
+                }
+            }
+        }
+        let previousPicture = '';
+        if (req.body.profilePicture === '') {
+            const existing = await User.findById(req.user._id).select('profilePicture').lean();
+            previousPicture = existing?.profilePicture || '';
+            allowedFields.profilePicture = '';
+        }
 
         if (Object.keys(allowedFields).length === 0) {
             return res.status(400).json({ message: "No valid profile fields provided" });
@@ -207,12 +258,69 @@ module.exports.updateProfile = async (req, res) => {
             { new: true, runValidators: true }
         ).select('+encryptedKeyBackup -password -__v');
         if (!user) return res.status(404).json({ message: "User not found" });
-        if (allowedFields.publicKey !== undefined) {
-            await invalidateCache('cache:swaps:accepted:*');
+        if (previousPicture) {
+            cleanupCloudinaryImage(previousPicture);
+        }
+        if (allowedFields.publicKey !== undefined || req.body.avatar || req.body.profilePicture === '') {
+            await invalidateCache(['cache:swaps:accepted:*', 'cache:/posts/all*']);
         }
         return res.status(200).json({ message: "Profile updated successfully", user });
     } catch (err) {
         return res.status(500).json({ message: "Internal server error" });
+    }
+};
+
+module.exports.uploadProfilePicture = async (req, res) => {
+    try {
+        if (!req.file?.path) {
+            return res.status(400).json({ message: "Profile picture image is required" });
+        }
+
+        const existing = await User.findById(req.user._id).select('profilePicture').lean();
+        const previousPicture = existing?.profilePicture || '';
+
+        const user = await User.findByIdAndUpdate(
+            req.user._id,
+            { $set: { profilePicture: req.file.path } },
+            { new: true }
+        ).select('+encryptedKeyBackup -password -__v');
+
+        if (!user) return res.status(404).json({ message: "User not found" });
+
+        if (previousPicture && previousPicture !== req.file.path) {
+            cleanupCloudinaryImage(previousPicture);
+        }
+
+        await invalidateCache(['cache:swaps:accepted:*', 'cache:/posts/all*']);
+        return res.status(200).json({ message: "Profile picture updated", user });
+    } catch (err) {
+        console.error('[ProfilePicture] Upload failed:', err);
+        return res.status(500).json({ message: "Failed to upload profile picture" });
+    }
+};
+
+module.exports.deleteProfilePicture = async (req, res) => {
+    try {
+        const existing = await User.findById(req.user._id).select('profilePicture').lean();
+        const previousPicture = existing?.profilePicture || '';
+
+        const user = await User.findByIdAndUpdate(
+            req.user._id,
+            { $set: { profilePicture: '' } },
+            { new: true }
+        ).select('+encryptedKeyBackup -password -__v');
+
+        if (!user) return res.status(404).json({ message: "User not found" });
+
+        if (previousPicture) {
+            cleanupCloudinaryImage(previousPicture);
+        }
+
+        await invalidateCache(['cache:swaps:accepted:*', 'cache:/posts/all*']);
+        return res.status(200).json({ message: "Profile picture removed", user });
+    } catch (err) {
+        console.error('[ProfilePicture] Delete failed:', err);
+        return res.status(500).json({ message: "Failed to remove profile picture" });
     }
 };
 
@@ -298,6 +406,9 @@ module.exports.deleteAccount = async (req, res) => {
         const deletedUser = await User.findByIdAndDelete(userId);
         if (!deletedUser) {
             return res.status(404).json({ message: "User not found" });
+        }
+        if (deletedUser.profilePicture) {
+            cleanupCloudinaryImage(deletedUser.profilePicture);
         }
 
         await Promise.all([

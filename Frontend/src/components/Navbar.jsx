@@ -14,6 +14,7 @@ import {
   BookOpen
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import UserAvatar from './UserAvatar';
 
 const Navbar = () => {
   const location = useLocation();
@@ -109,9 +110,7 @@ const Navbar = () => {
                 }`}
                 title="View profile"
               >
-                <div className="w-7 h-7 rounded-full bg-[#1D4ED8] text-white font-semibold text-xs flex items-center justify-center shrink-0">
-                  {user.fullname?.firstname?.[0] || 'U'}
-                </div>
+                <UserAvatar user={user} className="w-7 h-7 rounded-full border border-[#E2E8F0]" />
                 <div className="hidden sm:flex flex-col text-left leading-tight">
                   <span className="text-xs font-semibold text-[#111827] truncate max-w-[110px]">
                     {user.fullname?.firstname}
@@ -162,9 +161,7 @@ const Navbar = () => {
           {user && (
             <div className="p-3 bg-[#F6F7F9] rounded-xl flex items-center justify-between gap-3">
               <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-9 h-9 rounded-full bg-[#1D4ED8] text-white font-semibold text-sm flex items-center justify-center shrink-0">
-                  {user.fullname?.firstname?.[0] || 'U'}
-                </div>
+                <UserAvatar user={user} className="w-9 h-9 rounded-full border border-[#E2E8F0]" />
                 <div className="min-w-0">
                   <p className="text-sm font-semibold text-[#111827] truncate">
                     {user.fullname?.firstname} {user.fullname?.lastname}
