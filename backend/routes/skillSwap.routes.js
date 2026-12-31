@@ -1,5 +1,5 @@
 const express = require('express');
-const {body, query} = require('express-validator');
+const { body } = require('express-validator');
 const router = express.Router();
 const skillSwapController = require('../controllers/skillSwap.controllers');
 const authMiddleware = require('../middlewares/authentication');
@@ -22,9 +22,9 @@ router.post('/request-swap',
     skillSwapController.requestSwap
 );
 
-router.get('/accept-request-swap',
+router.post('/accept-request-swap',
     authMiddleware.authUser,
-    query('requestId').notEmpty().withMessage('Request ID is required'),
+    body('requestId').notEmpty().withMessage('Request ID is required'),
     skillSwapController.acceptSwapRequest
 );
 
@@ -33,9 +33,9 @@ router.post('/complete-swap',
     skillSwapController.completeSwap
 );
 
-router.get('/reject-request-swap',
+router.post('/reject-request-swap',
     authMiddleware.authUser,
-    query('requestId').notEmpty().withMessage('Request id is required'),
+    body('requestId').notEmpty().withMessage('Request id is required'),
     skillSwapController.rejectSwap
 );
 

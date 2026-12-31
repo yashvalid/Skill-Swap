@@ -1,5 +1,6 @@
 const multer = require('multer');
-const { storage, avatarStorage } = require('../config/cloudinary');
+
+const memoryStorage = multer.memoryStorage();
 
 const fileFilter = (req, file, cb) => {
   if (file.mimetype.startsWith('image/') || file.mimetype.startsWith('video/')) {
@@ -17,16 +18,16 @@ const imageOnlyFilter = (req, file, cb) => {
   }
 };
 
-const upload = multer({ 
-  storage: storage,
+const upload = multer({
+  storage: memoryStorage,
   fileFilter: fileFilter,
   limits: {
-    fileSize: 10 * 1024 * 1024 
+    fileSize: 10 * 1024 * 1024
   }
 });
 
 upload.avatarUpload = multer({
-  storage: avatarStorage,
+  storage: memoryStorage,
   fileFilter: imageOnlyFilter,
   limits: {
     fileSize: 5 * 1024 * 1024

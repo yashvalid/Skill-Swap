@@ -160,6 +160,7 @@ describe('Messaging Pagination, Read Receipts, Feed & Account Deletion', () => {
         userDelete: User.findByIdAndDelete,
         skillsDeleteMany: Skills.deleteMany,
         swapDeleteMany: SkillSwap.deleteMany,
+        swapExists: SkillSwap.exists,
         messagesDeleteMany: Messages.deleteMany,
         postFind: postModel.find,
         postCount: postModel.countDocuments,
@@ -176,6 +177,7 @@ describe('Messaging Pagination, Read Receipts, Feed & Account Deletion', () => {
         User.findByIdAndDelete = originals.userDelete;
         Skills.deleteMany = originals.skillsDeleteMany;
         SkillSwap.deleteMany = originals.swapDeleteMany;
+        SkillSwap.exists = originals.swapExists;
         Messages.deleteMany = originals.messagesDeleteMany;
         postModel.find = originals.postFind;
         postModel.countDocuments = originals.postCount;
@@ -223,6 +225,7 @@ describe('Messaging Pagination, Read Receipts, Feed & Account Deletion', () => {
             capturedUpdate = { filter, update };
             return { modifiedCount: 3 };
         };
+        SkillSwap.exists = async () => ({ _id: 'swap-1' });
 
         const badRes = createMockRes();
         await messagesController.markSeen({ user: { _id: u1 }, body: { partnerId: u1.toString() } }, badRes);

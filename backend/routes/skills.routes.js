@@ -8,8 +8,8 @@ const { cache } = require('../middlewares/cache');
 
 router.post('/add-skills',
     authMiddleware.authUser,
-    body('skill').trim().isLength({ min: 2 }).withMessage("Skill required"),
-    body('des').trim().isLength({ min: 5 }).withMessage("Description is required"),
+    body('skill').trim().isLength({ min: 2, max: 100 }).withMessage("Skill must be 2 to 100 characters"),
+    body('des').trim().isLength({ min: 5, max: 500 }).withMessage("Description must be 5 to 500 characters"),
     skillsController.addSkill
 );
 
@@ -33,8 +33,8 @@ router.post('/delete-skill',
 
 router.post('/skills-to-learn',
     authMiddleware.authUser,
-    body('skill').trim().isLength({ min: 2 }).withMessage("Skill required"),
-    body('des').trim().isLength({ min: 5 }).withMessage("Description is required"),
+    body('skill').trim().isLength({ min: 2, max: 100 }).withMessage("Skill must be 2 to 100 characters"),
+    body('des').trim().isLength({ min: 5, max: 500 }).withMessage("Description must be 5 to 500 characters"),
     skillsController.addSkillsToLearn
 );
 

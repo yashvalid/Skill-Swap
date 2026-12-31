@@ -13,7 +13,10 @@ const SkillSwap = require('../model/skillSwap.model');
 const Skills = require('../model/Skills.model');
 const redisClient = require('../services/redis.service');
 const { cache, invalidateCache } = require('../middlewares/cache');
+const { verifyJwtToken } = require('../middlewares/authentication');
+const { createRateLimiter } = require('../middlewares/rateLimit');
 const userController = require('../controllers/user.controllers');
+const messagesController = require('../controllers/messages.controllers');
 const userService = require('../services/user.services');
 const skillSwapService = require('../services/skillSwap.services');
 const skillsService = require('../services/skills.services');
@@ -59,6 +62,79 @@ describe('CORS & User Security', () => {
             assert.equal(app.isOriginAllowed('https://evil.example.com'), false);
         } finally {
             process.env.NODE_ENV = prevEnv;
+        }
+    });
+
+    it('rejects wildcard ALLOWED_ORIGINS in production mode', () => {
+        const prevEnv = process.env.NODE_ENV;
+        const prevOrigins = process.env.ALLOWED_ORIGINS;
+        process.env.NODE_ENV = 'production';
+        process.env.ALLOWED_ORIGINS = '*';
+        try {
+            assert.equal(app.isOriginAllowed('https://evil.example.com'), false);
+        } finally {
+            process.env.NODE_ENV = prevEnv;
+            process.env.ALLOWED_ORIGINS = prevOrigins;
+        }
+    });
+
+    it('revokes JWT tokens on logout so verifyJwtToken rejects them', async () => {
+        const origFindById = User.findById;
+        const userId = new mongoose.Types.ObjectId();
+        const user = new User({
+            _id: userId,
+            fullname: { firstname: 'Revoke', lastname: 'Test' },
+            email: 'revoke@example.com',
+            password: 'hashed_password',
+            role: 'Engineer',
+            bio: 'Testing'
+        });
+        User.findById = () => ({ select: async () => user });
+
+        try {
+            const token = user.generateToken();
+            assert.ok(await verifyJwtToken(token));
+
+            const res = createMockRes();
+            await userController.userLogout({ cookies: { token }, headers: {} }, res);
+            assert.equal(res.statusCode, 200);
+
+            assert.equal(await verifyJwtToken(token), null);
+        } finally {
+            User.findById = origFindById;
+        }
+    });
+
+    it('ignores DISABLE_RATE_LIMIT in production mode', async () => {
+        const prevEnv = process.env.NODE_ENV;
+        const prevDisable = process.env.DISABLE_RATE_LIMIT;
+        process.env.NODE_ENV = 'production';
+        process.env.DISABLE_RATE_LIMIT = 'true';
+        const prefix = `prod-rl-${Date.now()}`;
+        try {
+            const limiter = createRateLimiter({
+                prefix,
+                windowMs: 60000,
+                max: 1,
+                skipInTest: false,
+                keyGenerator: () => 'prod-client'
+            });
+            let nextCalls = 0;
+            const res1 = createMockRes();
+            res1.setHeader = () => {};
+            await limiter({}, res1, () => { nextCalls += 1; });
+            assert.equal(nextCalls, 1);
+
+            const res2 = createMockRes();
+            res2.setHeader = () => {};
+            await limiter({}, res2, () => { nextCalls += 1; });
+            assert.equal(nextCalls, 1);
+            assert.equal(res2.statusCode, 429);
+        } finally {
+            process.env.NODE_ENV = prevEnv;
+            if (prevDisable === undefined) delete process.env.DISABLE_RATE_LIMIT;
+            else process.env.DISABLE_RATE_LIMIT = prevDisable;
+            await redisClient.del(`ratelimit:${prefix}:prod-client`);
         }
     });
 
@@ -262,6 +338,25 @@ describe('Controller & Service Authorization Guards', () => {
         const deleted = await skillsService.deleteSkill('skill123', 'owner456');
         assert.equal(deleted, null);
         assert.deepEqual(capturedFilter, { _id: 'skill123', user: 'owner456' });
+    });
+
+    it('sendMessage rejects messages when users have no accepted or completed swap', async () => {
+        const origFindById = User.findById;
+        const senderId = new mongoose.Types.ObjectId();
+        const strangerId = new mongoose.Types.ObjectId();
+        User.findById = () => ({ select: async () => ({ _id: strangerId }) });
+        SkillSwap.exists = async () => null;
+
+        try {
+            const res = createMockRes();
+            await messagesController.sendMessage(
+                { user: { _id: senderId }, body: { receiverId: strangerId.toString(), text: 'hello' } },
+                res
+            );
+            assert.equal(res.statusCode, 403);
+        } finally {
+            User.findById = origFindById;
+        }
     });
 });
 

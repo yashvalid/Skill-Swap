@@ -1,9 +1,20 @@
 const mongoose = require('mongoose');
 const { validationResult } = require('express-validator');
 const User = require('../model/user.model');
+const SkillSwap = require('../model/skillSwap.model');
 const messagesService = require('../services/messages.services');
 const { emitToUser } = require('../socket');
 const { invalidateCache } = require('../middlewares/cache');
+
+const hasSwapConnection = async (userA, userB) => {
+    return Boolean(await SkillSwap.exists({
+        status: { $in: ['accepted', 'completed'] },
+        $or: [
+            { fromUser: userA, toUser: userB },
+            { fromUser: userB, toUser: userA }
+        ]
+    }));
+};
 
 module.exports.getMessages = async (req, res) => {
     const errors = validationResult(req);
@@ -18,6 +29,9 @@ module.exports.getMessages = async (req, res) => {
     }
 
     try {
+        if (!(await hasSwapConnection(req.user._id, userToChatId))) {
+            return res.status(403).json({ message: 'You can only view messages with accepted swap partners' });
+        }
         const result = await messagesService.getMessages(req.user._id, userToChatId, { limit, before });
         return res.status(200).json({
             messages: result?.messages || [],
@@ -53,6 +67,9 @@ module.exports.sendMessage = async (req, res) => {
         if (!receiver) {
             return res.status(404).json({ message: 'Recipient not found' });
         }
+        if (!(await hasSwapConnection(req.user._id, receiverId))) {
+            return res.status(403).json({ message: 'You can only message partners with an accepted swap' });
+        }
 
         const messages = await messagesService.sendMessage(text, receiverId, req.user._id, isEncrypted, iv);
         await emitToUser(receiverId, 'new-message', messages);
@@ -80,6 +97,9 @@ module.exports.markSeen = async (req, res) => {
     }
 
     try {
+        if (!(await hasSwapConnection(req.user._id, partnerId))) {
+            return res.status(403).json({ message: 'You can only update conversations with accepted swap partners' });
+        }
         const { modifiedCount } = await messagesService.markMessagesSeen(req.user._id, partnerId);
 
         if (modifiedCount > 0) {

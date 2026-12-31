@@ -1,8 +1,45 @@
 const socket = require('socket.io');
+const mongoose = require('mongoose');
 const Messages = require('./model/message.model');
+const SkillSwap = require('./model/skillSwap.model');
 const redisClient = require('./services/redis.service');
 const { invalidateCache } = require('./middlewares/cache');
 const { verifyJwtToken } = require('./middlewares/authentication');
+
+const hasSwapConnection = async (userA, userB) => {
+    if (!mongoose.isValidObjectId(userA) || !mongoose.isValidObjectId(userB)) return false;
+    return Boolean(await SkillSwap.exists({
+        status: { $in: ['accepted', 'completed'] },
+        $or: [
+            { fromUser: userA, toUser: userB },
+            { fromUser: userB, toUser: userA }
+        ]
+    }));
+};
+
+const getPartnerIds = async (userId) => {
+    if (!mongoose.isValidObjectId(userId)) return [];
+    const swaps = await SkillSwap.find({
+        status: { $in: ['accepted', 'completed'] },
+        $or: [{ fromUser: userId }, { toUser: userId }]
+    }).select('fromUser toUser').lean();
+    const uid = userId.toString();
+    const partners = new Set();
+    for (const s of swaps) {
+        const other = s.fromUser?.toString() === uid ? s.toUser?.toString() : s.fromUser?.toString();
+        if (other && other !== uid) partners.add(other);
+    }
+    return Array.from(partners);
+};
+
+const allowSocketEvent = async (userId, eventName, maxPerMinute) => {
+    try {
+        const count = await redisClient.incrWithExpiry(`rl:socket:${eventName}:${userId}`, 60);
+        return count <= maxPerMinute;
+    } catch {
+        return true;
+    }
+};
 
 let io;
 
@@ -275,8 +312,7 @@ const initSocket = async (server) => {
                 if (
                     !origin ||
                     process.env.NODE_ENV !== 'production' ||
-                    allowedOrigins.includes('*') ||
-                    allowedOrigins.includes(origin) ||
+                    allowedOrigins.filter((o) => o !== '*').includes(origin) ||
                     capacitorOrigins.includes(origin)
                 ) {
                     return callback(null, true);
@@ -317,13 +353,30 @@ const initSocket = async (server) => {
         const authenticatedUserId = sock.userId;
         sock.join(userRoom(authenticatedUserId));
 
+        const broadcastPartnerPresence = async (userId, isOnline) => {
+            const partnerIds = await getPartnerIds(userId);
+            await Promise.all(
+                partnerIds.map((pid) => emitToUser(pid, 'presence-update', { userId, online: isOnline }))
+            );
+            return partnerIds;
+        };
+
+        const emitOnlinePartners = async (userId) => {
+            const partnerIds = await getPartnerIds(userId);
+            if (!partnerIds.length) {
+                sock.emit('online-users', []);
+                return;
+            }
+            const onlineSet = new Set(await getOnlineUserIds());
+            sock.emit('online-users', partnerIds.filter((pid) => onlineSet.has(pid)));
+        };
+
         try {
             const wasOffline = await registerUserSocket(authenticatedUserId, sock.id);
             if (wasOffline) {
-                io.emit('presence-update', { userId: authenticatedUserId, online: true });
+                await broadcastPartnerPresence(authenticatedUserId, true);
             }
-            const onlineIds = await getOnlineUserIds();
-            sock.emit('online-users', onlineIds);
+            await emitOnlinePartners(authenticatedUserId);
         } catch (err) {
             console.warn('[Socket] Error registering user presence:', err.message);
         }
@@ -333,10 +386,9 @@ const initSocket = async (server) => {
                 sock.join(userRoom(authenticatedUserId));
                 const wasOffline = await registerUserSocket(authenticatedUserId, sock.id);
                 if (wasOffline) {
-                    io.emit('presence-update', { userId: authenticatedUserId, online: true });
+                    await broadcastPartnerPresence(authenticatedUserId, true);
                 }
-                const onlineIds = await getOnlineUserIds();
-                sock.emit('online-users', onlineIds);
+                await emitOnlinePartners(authenticatedUserId);
             } catch (err) {
                 console.warn('[Socket] Error on join:', err.message);
             }
@@ -362,6 +414,22 @@ const initSocket = async (server) => {
                     sock.emit('call-failed', {
                         reason: 'invalid',
                         message: 'Invalid call recipient'
+                    });
+                    return;
+                }
+
+                if (!(await allowSocketEvent(callerId, 'call-user', 10))) {
+                    sock.emit('call-failed', {
+                        reason: 'rate_limited',
+                        message: 'Too many call attempts. Please wait a moment.'
+                    });
+                    return;
+                }
+
+                if (!(await hasSwapConnection(callerId, receiverId))) {
+                    sock.emit('call-failed', {
+                        reason: 'unauthorized',
+                        message: 'You can only call partners with an accepted swap'
                     });
                     return;
                 }
@@ -488,6 +556,7 @@ const initSocket = async (server) => {
                 const { to, offer, answer, iceRestart } = data || {};
                 const targetId = extractTargetId(to);
                 if (!targetId || targetId === authenticatedUserId) return;
+                if (!(await hasSwapConnection(authenticatedUserId, targetId))) return;
 
                 await emitToUser(targetId, 'renegotiate-call', {
                     from: authenticatedUserId,
@@ -504,7 +573,8 @@ const initSocket = async (server) => {
             try {
                 const { to, candidate } = data || {};
                 const targetId = extractTargetId(to);
-                if (!targetId) return;
+                if (!targetId || targetId === authenticatedUserId) return;
+                if (!(await hasSwapConnection(authenticatedUserId, targetId))) return;
 
                 await emitToUser(targetId, 'ice-candidate', {
                     from: authenticatedUserId,
@@ -520,6 +590,7 @@ const initSocket = async (server) => {
                 const { to, isTyping } = data || {};
                 const targetId = extractTargetId(to);
                 if (!targetId || targetId === authenticatedUserId) return;
+                if (!(await hasSwapConnection(authenticatedUserId, targetId))) return;
 
                 await emitToUser(targetId, 'chat-typing', {
                     from: authenticatedUserId,
@@ -535,6 +606,7 @@ const initSocket = async (server) => {
                 const { to } = data || {};
                 const targetId = extractTargetId(to);
                 if (!targetId || targetId === authenticatedUserId) return;
+                if (!(await hasSwapConnection(authenticatedUserId, targetId))) return;
 
                 await emitToUser(targetId, 'studio-sync-request', {
                     from: authenticatedUserId
@@ -548,7 +620,9 @@ const initSocket = async (server) => {
             try {
                 const { to, ...payload } = data || {};
                 const targetId = extractTargetId(to);
-                if (!targetId) return;
+                if (!targetId || targetId === authenticatedUserId) return;
+                if (!(await allowSocketEvent(authenticatedUserId, 'studio-sync', 120))) return;
+                if (!(await hasSwapConnection(authenticatedUserId, targetId))) return;
 
                 const serializedSize = Buffer.byteLength(JSON.stringify(payload), 'utf8');
                 if (serializedSize > MAX_STUDIO_SYNC_BYTES) {
@@ -569,7 +643,8 @@ const initSocket = async (server) => {
             try {
                 const { to, isTyping, user } = data || {};
                 const targetId = extractTargetId(to);
-                if (!targetId) return;
+                if (!targetId || targetId === authenticatedUserId) return;
+                if (!(await hasSwapConnection(authenticatedUserId, targetId))) return;
 
                 await emitToUser(targetId, 'studio-typing', {
                     from: authenticatedUserId,
@@ -664,7 +739,7 @@ const initSocket = async (server) => {
 
                 const { remaining, becameOffline } = await unregisterUserSocket(userId, sock.id);
                 if (becameOffline) {
-                    io.emit('presence-update', { userId, online: false });
+                    await broadcastPartnerPresence(userId, false);
                 }
 
                 const activeCallKey = await redisClient.get(callUserKey(userId));
