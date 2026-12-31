@@ -1,6 +1,6 @@
-# Skill Swap
+# SkillSwap
 
-Skill Swap is a full-stack platform that enables users to exchange skills with others, fostering a collaborative learning environment without monetary transactions. Users can teach, learn, and connect through real-time messaging, skill swap requests, and a social feed.
+SkillSwap is a peer-to-peer skill exchange platform where people teach what they know and learn what they need without monetary transactions. It pairs users through skill-based matching and connects them with end-to-end encrypted messaging, WebRTC video/audio calls, AI-generated 4-week study plans, customizable avatars, and a community showcase feed.
 
 ---
 
@@ -17,31 +17,36 @@ Skill Swap is a full-stack platform that enables users to exchange skills with o
 ---
 
 ## Features
-- **User Registration & Login**: Secure authentication with JWT and cookies.
-- **Skill Management**: Add, edit, and delete skills to teach or learn.
-- **Skill Swap Requests**: Request, accept, or reject skill swaps with other users.
-- **Messaging**: Real-time chat with notifications using WebSockets.
-- **Feed/Posts**: Share posts with media, like/unlike posts, and view a social feed.
-- **Profile Management**: View and edit user profiles.
-- **Marketplace**: Browse users and skills available for swapping.
+- **Authentication & Security**: JWT auth with `httpOnly` cookies, Redis-backed token revocation on logout, distributed rate limiting, and swap-relationship authorization across APIs and WebSockets.
+- **Skill Marketplace & Matching**: List skills to teach or learn, browse the marketplace, and get domain-matched partner recommendations.
+- **Skill Swap Workflow**: Send, accept, reject, complete, and rate peer-to-peer skill swaps.
+- **End-to-End Encrypted Messaging**: Real-time chat over Socket.IO with Web Crypto E2EE, read receipts, typing indicators, and partner-scoped online presence.
+- **WebRTC Calls & Live Studio**: Peer-to-peer audio/video calls (with HMAC-signed TURN credentials) and collaborative real-time studio sync.
+- **AI Study Plans**: Generate 4-week reciprocal learning roadmaps powered by Gemini (with structured offline fallback).
+- **Profiles & Customizable Avatars**: Customize DiceBear avatars (8 styles, seed, background) or upload a profile picture to Cloudinary.
+- **Community Showcase Feed**: Share image/video posts, like, and comment on swap milestones.
+- **Web & Android**: Responsive web app with Capacitor Android packaging.
 
 ---
 
 ## Tech Stack
 
 ### Backend
-- Node.js, Express.js
-- MongoDB (Mongoose)
-- Socket.IO (real-time messaging)
-- JWT (authentication)
-- Redis (caching)
-- Cloudinary (media uploads)
+- Node.js, Express 5
+- MongoDB (Mongoose 9)
+- Socket.IO + Redis (caching, rate limiting, token denylist, pub/sub adapter)
+- JWT + bcrypt 6 (authentication)
+- Cloudinary v2 (media & avatar uploads)
+- Google GenAI (`@google/genai`) for AI study plans
 
 ### Frontend
-- React.js (Vite)
-- TailwindCSS
-- Axios (API requests)
-- React Router
+- React 19 (Vite 8)
+- Tailwind CSS v4
+- Axios, React Router, Socket.IO Client
+- Capacitor (Android build support)
+
+### Deployment
+- Docker Compose with Caddy (TLS reverse proxy) and coturn (TURN/STUN relay)
 
 ---
 
